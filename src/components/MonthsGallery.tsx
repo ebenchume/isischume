@@ -177,7 +177,7 @@ export function MonthsGallery({
                         )}
                       </>
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#fcf4f6] to-[#f4e4ea] p-4 text-[var(--color-rose-accent)]/60">
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#f8e3eb] to-[#ecc4d4] p-4 text-[var(--color-rose-accent)]/75">
                         <BotanicalOrnament variant={ornament} className="h-16 w-16" />
                         <span className="font-editorial mt-2 text-lg text-[var(--color-ink-muted)] tabular-nums">
                           {m.numeroLabel}
@@ -286,8 +286,45 @@ export function MonthsGallery({
               )}
             </div>
           ) : (
-            <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-              {activePhotos.map((foto) => {
+            (() => {
+              const wideFeature = activePhotos.find((f) => f.id === 'curada-m7-capulana-triptico');
+              const masonryPhotos = wideFeature
+                ? activePhotos.filter((f) => f.id !== wideFeature.id)
+                : activePhotos;
+              const wideAge = wideFeature ? calcularIdade(wideFeature.data) : null;
+              return (
+                <>
+                  {wideFeature && (
+                    <figure className="mb-6 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-white transition-colors hover:border-[var(--color-line-strong)]">
+                      <button
+                        type="button"
+                        onClick={() => onOpenLightbox(wideFeature.id)}
+                        className="group block w-full cursor-pointer text-left"
+                      >
+                        <div className="bg-[var(--color-paper)]">
+                          <img
+                            src={wideFeature.localDataUrl || wideFeature.remoteUrl || ''}
+                            alt={wideFeature.legenda || 'Tríptico especial na capulana'}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="block w-full transition-transform duration-500 group-hover:scale-[1.01]"
+                          />
+                        </div>
+                        <figcaption className="flex flex-col gap-1 border-t border-[var(--color-line)]/70 p-4 sm:flex-row sm:items-baseline sm:justify-between">
+                          <p className="font-editorial text-lg font-semibold text-[var(--color-ink)]">
+                            {wideFeature.legenda}
+                          </p>
+                          <p className="shrink-0 text-xs text-[var(--color-ink-muted)] tabular-nums">
+                            {formatarDataCurta(wideFeature.data)}
+                            {wideAge ? ` · ${wideAge.texto}` : ''}
+                          </p>
+                        </figcaption>
+                      </button>
+                    </figure>
+                  )}
+
+                  <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+                    {masonryPhotos.map((foto) => {
                 const src = foto.localDataUrl || foto.remoteUrl || '';
                 const idadeNaFoto = calcularIdade(foto.data);
                 return (
@@ -338,7 +375,10 @@ export function MonthsGallery({
                   </figure>
                 );
               })}
-            </div>
+                  </div>
+                </>
+              );
+            })()
           )}
         </div>
       )}

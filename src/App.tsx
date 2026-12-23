@@ -1,6 +1,7 @@
 import { Bell, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminModal } from './components/AdminModal';
+import { CapulanaSpotlight } from './components/CapulanaSpotlight';
 import { DiaryChapter } from './components/DiaryChapter';
 import { FamilyMessages } from './components/FamilyMessages';
 import { HeroSection } from './components/HeroSection';
@@ -456,6 +457,18 @@ export default function App() {
           onOpenAddPhotos={() => handleOpenAddPhotos(currentMonthIdx)}
           onOpenReminders={() => setRemindersOpen(true)}
           onJumpToMessages={() => handleNavigate('mensagens')}
+        />
+
+        <CapulanaSpotlight
+          photos={photos}
+          onOpenLightbox={(id) => {
+            setSelectedMonth(null);
+            setLightboxId(id);
+          }}
+          onExploreMonth={(monthIdx) => {
+            setSelectedMonth(monthIdx);
+            handleNavigate('meses');
+          }}
         />
 
         <MonthsGallery

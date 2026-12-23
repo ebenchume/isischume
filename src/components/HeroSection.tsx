@@ -137,7 +137,7 @@ export function HeroSection({
                   </div>
                 </>
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#fbf1f4] to-[#f5e4ea] p-8 text-center">
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#f7e1e9] to-[#efcad8] p-8 text-center">
                   <div className="relative flex items-center justify-center text-[var(--color-rose-accent)]/70">
                     <BotanicalOrnament variant="wreath" className="h-44 w-44 md:h-52 md:w-52" />
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
