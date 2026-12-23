@@ -501,12 +501,17 @@ export default function App() {
 
       <footer className="border-t border-[var(--color-line)] bg-[var(--color-paper-soft)]/50">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-center text-xs text-[var(--color-ink-muted)] sm:flex-row sm:text-left md:px-8">
-          <p>
-            <span className="font-editorial text-base font-semibold text-[var(--color-ink)]">
-              Isis Eben Chume
-            </span>{' '}
-            · Nascida em 25 de abril de 2026
-          </p>
+          <div className="space-y-1">
+            <p>
+              <span className="font-editorial text-base font-semibold text-[var(--color-ink)]">
+                Isis Eben Chume
+              </span>{' '}
+              · Nascida em 25 de abril de 2026
+            </p>
+            <p className="text-[11px] text-[var(--color-ink-muted)] tabular-nums">
+              © {new Date().getFullYear()} echpro, ei · Todos os direitos reservados
+            </p>
+          </div>
           <div className="flex items-center gap-4">
             <button
               type="button"
