@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Álbum da Isis</title>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3effa;--card:#fff;--ink:#35204f;--plum:#6b3fa0;--sun:#f2b134;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1429;--card:#2b1f3d;--ink:#f1eaff;--plum:#c3a0f0;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,sans-serif}
+main,header{max-width:960px;margin:auto;padding:24px 16px}
+header{text-align:center}h1{font:clamp(3rem,15vw,7rem)/1 Gloock,serif;margin:0;color:var(--plum)}
+h2{font:1.8rem Gloock,serif;border-bottom:3px solid var(--sun);margin:40px 0 16px}
+button,.btn{font:700 1rem Nunito,sans-serif;background:var(--plum);color:var(--bg);border:0;border-radius:30px;padding:12px 22px;margin:4px;cursor:pointer}
+input{width:100%;padding:10px;margin:4px 0 12px;border:1px solid var(--plum);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.grid{columns:3 220px;column-gap:14px}
+figure{break-inside:avoid;margin:0 0 14px;background:var(--card);padding:8px;border-radius:6px;cursor:pointer}
+figure video,figure img{width:100%;display:block}figcaption{padding-top:6px;font-size:.9rem}
+dialog{background:var(--card);color:var(--ink);border:0;border-radius:14px;width:min(440px,92vw);padding:22px}
+#show{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;z-index:9}
+#show video{max-width:100%;max-height:80vh}
+#show img{max-width:100%;max-height:85vh;animation:mov 4s ease-out both}
+#show p{position:relative;margin:8px}
+@keyframes mov{from{opacity:0;transform:scale(1.12)}15%{opacity:1}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#show img{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Isis</h1>
+  <p><strong>Isis Eben Chume</strong><br>Nasceu a 25 de Abril de 2026<br><span id="idade"></span></p>
+  <button id="bAdd">Adicionar fotos</button>
+  <button id="bPlay">Ver álbum animado</button>
+  <button id="bCfg">Configurar</button>
+  <input type="file" id="files" accept="image/*,video/mp4" multiple hidden>
+  <p id="msg" role="status"></p>
+</header>
+<main id="album"></main>
+
+<dialog id="cfg">
+  <h2 style="margin-top:0">Ligação ao GitHub</h2>
+  <p>Faça isto só no telefone ou computador de quem adiciona as fotos.</p>
+  <label>Utilizador do GitHub<input id="user"></label>
+  <label>Nome do repositório<input id="repo" placeholder="album-isis"></label>
+  <label>Token de acesso<input id="token" type="password"></label>
+  <button id="save">Guardar</button><button id="close">Fechar</button>
+</dialog>
+
+<div id="show"><img id="slide" alt=""><video id="vid" controls playsinline hidden></video><p id="cap"></p><button id="stop">Fechar</button></div>
+
+<script>
+const $=id=>document.getElementById(id), NASC=new Date(2026,3,25);
+let fotos=[], local={}, timer;
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('isisCfg'))||{}}catch(e){}
+
+const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function idade(iso){
+  const [a,m,d]=iso.split('-').map(Number), f=new Date(a,m-1,d);
+  let meses=(a-2026)*12+(m-4); if(d<25)meses--;
+  if(f<NASC)return{meses:-1,texto:'Antes de nascer'};
+  const dias=Math.round((f-new Date(2026,3+meses,25))/864e5);
+  const an=Math.floor(meses/12), r=meses%12;
+  const t=[an&&an+(an>1?' anos':' ano'), r&&r+(r>1?' meses':' mês'), dias&&dias+(dias>1?' dias':' dia')].filter(Boolean).join(', ');
+  return{meses,texto:t||'Dia do nascimento'};
+}
+const eVideo=f=>f.ficheiro.endsWith('.mp4');
+const src=f=>local[f.ficheiro]||f.ficheiro;
+const data=iso=>iso.split('-').reverse().join('/');
+
+function desenhar(){
+  const A=$('album');A.innerHTML='';
+  fotos.sort((a,b)=>b.data.localeCompare(a.data));
+  if(!fotos.length){A.textContent='O álbum ainda está vazio. Configure o GitHub e adicione a primeira fotografia da Isis.';return}
+  let atual,grid;
+  fotos.forEach((f,i)=>{
+    const {meses,texto}=idade(f.data);
+    if(meses!==atual){
+      atual=meses;
+      const h=document.createElement('h2');
+      h.textContent=meses<0?'Antes de nascer':meses===0?'Primeiro mês':meses+(meses>1?' meses':' mês');
+      grid=document.createElement('div');grid.className='grid';A.append(h,grid);
+    }
+    const fig=document.createElement('figure'),img=eVideo(f)?Object.assign(document.createElement('video'),{muted:true,playsInline:true,preload:'metadata'}):new Image(),c=document.createElement('figcaption');
+    img.src=src(f);img.loading='lazy';img.alt=f.legenda||'Fotografia da Isis';
+    c.textContent=[f.legenda,data(f.data),texto].filter(Boolean).join(' | ');
+    fig.append(img,c);fig.tabIndex=0;fig.onclick=()=>tocar(i);
+    fig.onkeydown=e=>{if(e.key==='Enter')tocar(i)};grid.append(fig);
+  });
+}
+
+function tocar(i){
+  if(!fotos.length)return;
+  clearTimeout(timer);const f=fotos[i%fotos.length], im=$('slide');
+  $('show').style.display='flex';
+  const v=$('vid'),video=eVideo(f);v.pause();v.hidden=!video;im.hidden=video;
+  $('cap').textContent=(f.legenda?f.legenda+', ':'')+idade(f.data).texto;
+  if(video){v.src=src(f);v.onended=()=>tocar(i+1);v.play().catch(()=>{});return}
+  im.style.animation='none';im.src=src(f);void im.offsetWidth;im.style.animation='';
+  timer=setTimeout(()=>tocar(i+1),4000);
+}
+$('bPlay').onclick=()=>tocar(0);
+$('stop').onclick=()=>{clearTimeout(timer);$('vid').pause();$('show').style.display='none'};
+
+$('bCfg').onclick=()=>{for(const k of['user','repo','token'])$(k).value=cfg[k]||'';$('cfg').showModal()};
+$('close').onclick=()=>$('cfg').close();
+$('save').onclick=()=>{
+  for(const k of['user','repo','token'])cfg[k]=$(k).value.trim();
+  try{localStorage.setItem('isisCfg',JSON.stringify(cfg))}catch(e){}
+  $('cfg').close();carregar();
+};
+
+const api=p=>`https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${p}`;
+async function gh(p,body){
+  const r=await fetch(api(p),{method:body?'PUT':'GET',cache:'no-store',
+    headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},
+    body:body&&JSON.stringify(body)});
+  if(r.status===404&&!body)return null;
+  if(!r.ok)throw new Error('GitHub respondeu '+r.status);
+  return r.json();
+}
+const ler64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+async function preparar(file){
+  if(file.type==='image/gif')return{url:await ler64(file),ext:'gif'};
+  if(file.type==='video/mp4'){if(file.size>25e6)throw new Error('O vídeo tem mais de 25 MB.');return{url:await ler64(file),ext:'mp4'}}
+  const b=await createImageBitmap(file), s=Math.min(1,1600/Math.max(b.width,b.height));
+  const c=document.createElement('canvas');c.width=b.width*s;c.height=b.height*s;
+  c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  return{url:c.toDataURL('image/jpeg',.82),ext:'jpg'};
+}
+
+$('bAdd').onclick=()=>cfg.token?$('files').click():$('bCfg').click();
+$('files').onchange=async e=>{
+  const lista=[...e.target.files];if(!lista.length)return;
+  const legenda=prompt('Legenda para estas fotos (opcional):')||'';
+  const dia=prompt('Data das fotos (AAAA-MM-DD):',hoje());
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dia||'')){$('msg').textContent='Envio cancelado: data inválida.';e.target.value='';return}
+  $('bAdd').disabled=true;
+  try{
+    const novas=[];
+    for(const [i,file] of lista.entries()){
+      $('msg').textContent=`A enviar ${i+1} de ${lista.length}...`;
+      const {url,ext}=await preparar(file), nome=`fotos/${dia}-${Date.now()}.${ext}`;
+      await gh(nome,{message:'Nova foto',content:url.split(',')[1]});
+      local[nome]=url;novas.push({ficheiro:nome,data:dia,legenda});
+    }
+    const j=await gh('fotos.json');
+    const antigas=j?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,'')),c=>c.charCodeAt(0)))):[];
+    fotos=antigas.concat(novas);
+    const bytes=new TextEncoder().encode(JSON.stringify(fotos));
+    await gh('fotos.json',{message:'Actualizar álbum',sha:j?.sha,content:btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''))});
+    desenhar();$('msg').textContent='Fotos guardadas. Nos outros aparelhos aparecem dentro de poucos minutos.';
+  }catch(err){$('msg').textContent='Não foi possível guardar. Verifique a internet e o token. '+err.message}
+  $('bAdd').disabled=false;e.target.value='';
+};
+
+async function carregar(){
+  try{const r=await fetch('fotos.json?t='+Date.now());fotos=r.ok?await r.json():[]}catch(e){fotos=[]}
+  desenhar();
+}
+$('idade').textContent='Hoje tem '+idade(hoje()).texto;
+carregar();
+</script>
+</body>
+</html>

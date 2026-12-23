@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-paper: #fdf9fa;
+  --color-paper-soft: #f9f0f3;
+  --color-paper-deep: #f4e5ea;
+  --color-line: #e9d7dd;
+  --color-line-strong: #d8bcc6;
+  --color-ink: #38232d;
+  --color-ink-soft: #634955;
+  --color-ink-muted: #7f6571;
+  --color-rose-accent: #a64f6c;
+  --color-rose-hover: #8f3f5a;
+  --color-rose-tint: #f2dce4;
+  --color-sage: #4d7564;
+  --color-sage-soft: #e6f0eb;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    outline-color: var(--color-rose-accent);
+  }
+}
+
+/* Soft linen paper subtle wash without garish gradients */
+.bg-keepsake {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(242, 220, 228, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 45% at 90% 10%, rgba(246, 229, 235, 0.45) 0%, transparent 60%);
+}
+
+/* Ken Burns slideshow motion */
+@keyframes kenBurns {
+  0% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.slideshow-ken-burns {
+  animation: kenBurns 5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-soft-in {
+  animation: fadeInSoft 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Notebook ruled lines for Diário de Bordo */
+.diary-sheet {
+  background-color: #fffcfd;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    rgba(233, 215, 221, 0.48) 31px,
+    rgba(233, 215, 221, 0.48) 32px
+  );
+  background-position: 0 12px;
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .slideshow-ken-burns,
+  .animate-soft-in {
+    animation: none !important;
+  }
+}
