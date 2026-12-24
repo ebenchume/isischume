@@ -98,3 +98,75 @@ export interface ToastNotice {
   texto: string;
   tipo: 'info' | 'sucesso' | 'erro';
 }
+
+export interface GrowthRecord {
+  id: string;
+  data: string; // ISO YYYY-MM-DD
+  mes: number; // 0..12
+  pesoGr: number;
+  alturaCm: number;
+  perimetroCm?: number | null;
+  nota?: string;
+}
+
+export interface MilestoneItem {
+  id: string;
+  titulo: string;
+  descricao: string;
+  data?: string; // ISO YYYY-MM-DD
+  fotoId?: string;
+  concluido: boolean;
+}
+
+export interface TimeCapsuleLetter {
+  id: string;
+  autor: string;
+  parentesco: string;
+  titulo: string;
+  /** Empty string when still locked before abrirEmIso */
+  mensagem: string;
+  abrirEmIso: string; // YYYY-MM-DD
+  bloqueada?: boolean;
+  criadoEm: number;
+}
+
+export interface PhotoComment {
+  id: string;
+  autor: string;
+  texto: string;
+  criadoEm: number;
+}
+
+export interface PhotoEngagement {
+  likes: number;
+  comments: PhotoComment[];
+}
+
+export interface VaccineItem {
+  id: string;
+  nome: string;
+  idadeAlvo: string;
+  dataPrevista?: string;
+  dataTomada?: string;
+  tomada: boolean;
+  nota?: string;
+}
+
+export interface FamilyLockState {
+  ativo: boolean;
+  dica?: string;
+}
+
+export interface CloudAlbumPayload {
+  messages: FamilyMessage[];
+  diaryEntries: DiaryEntry[];
+  growth: GrowthRecord[];
+  milestones: MilestoneItem[];
+  capsules: TimeCapsuleLetter[];
+  engagements: Record<string, PhotoEngagement>;
+  favoriteIds: string[];
+  vaccines: VaccineItem[];
+  lock: FamilyLockState;
+  customPhotos: PhotoItem[];
+}
+

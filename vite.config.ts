@@ -27,6 +27,28 @@ export default defineConfig(() => {
           scope: '/',
           lang: 'pt',
           categories: ['photo', 'lifestyle', 'family'],
+          shortcuts: [
+            {
+              name: 'Mês atual',
+              short_name: 'Mês atual',
+              url: '/?atalho=mes-atual',
+            },
+            {
+              name: 'Mensagens da família',
+              short_name: 'Mensagens',
+              url: '/?atalho=mensagens',
+            },
+            {
+              name: 'Diário de bordo',
+              short_name: 'Diário',
+              url: '/?atalho=diario',
+            },
+            {
+              name: 'Cápsula do tempo',
+              short_name: 'Cápsula',
+              url: '/?atalho=capsula',
+            },
+          ],
           icons: [
             {
               src: '/pwa-192x192.png',

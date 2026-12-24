@@ -1,13 +1,15 @@
-import { ImagePlus, Play, Video } from 'lucide-react';
-import { useMemo } from 'react';
-import type { MonthMeta, PhotoItem } from '../types/album';
+import { Heart, ImagePlus, MessageCircle, Play, Search, Star, Video, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { MonthMeta, PhotoEngagement, PhotoItem } from '../types/album';
 import { calcularIdade, formatarDataCurta, getFirstYearMonths, getTodayIso } from '../utils/dates';
 import { BotanicalOrnament } from './BotanicalOrnament';
 
 interface MonthsGalleryProps {
   photos: PhotoItem[];
-  selectedMonth: number | null; // null = todos
+  selectedMonth: number | null; // null = todos, -99 = favoritas
   isAdmin: boolean;
+  favoriteIds: string[];
+  engagements: Record<string, PhotoEngagement>;
   onSelectMonth: (month: number | null) => void;
   onOpenLightbox: (photoId: string) => void;
   onOpenAddPhotosForMonth: (monthIndex: number) => void;
@@ -20,6 +22,8 @@ export function MonthsGallery({
   photos,
   selectedMonth,
   isAdmin,
+  favoriteIds,
+  engagements,
   onSelectMonth,
   onOpenLightbox,
   onOpenAddPhotosForMonth,
@@ -28,6 +32,7 @@ export function MonthsGallery({
   const months: MonthMeta[] = useMemo(() => getFirstYearMonths(), []);
   const currentAge = calcularIdade(getTodayIso());
   const currentMonthIdx = Math.max(-1, Math.min(12, currentAge.meses));
+  const [searchQuery, setSearchQuery] = useState('');
 
   const photosByMonth = useMemo(() => {
     const map = new Map<number, PhotoItem[]>();
@@ -41,12 +46,35 @@ export function MonthsGallery({
     return map;
   }, [months, photos]);
 
-  const activePhotos = useMemo(() => {
-    if (selectedMonth === null) return photos;
-    return photosByMonth.get(selectedMonth) ?? [];
-  }, [photos, photosByMonth, selectedMonth]);
+  const missingEarlyMonths = useMemo(
+    () =>
+      months.filter(
+        (m) => m.index <= currentMonthIdx && (photosByMonth.get(m.index)?.length ?? 0) === 0
+      ),
+    [months, currentMonthIdx, photosByMonth]
+  );
 
-  const selectedMeta = selectedMonth !== null ? months.find((m) => m.index === selectedMonth) : null;
+  const activePhotos = useMemo(() => {
+    let base = photos;
+    if (selectedMonth === -99) {
+      base = photos.filter((p) => favoriteIds.includes(p.id));
+    } else if (selectedMonth !== null) {
+      base = photosByMonth.get(selectedMonth) ?? [];
+    }
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (p) =>
+        p.legenda.toLowerCase().includes(q) ||
+        p.data.includes(q) ||
+        formatarDataCurta(p.data).includes(q)
+    );
+  }, [photos, photosByMonth, selectedMonth, favoriteIds, searchQuery]);
+
+  const selectedMeta =
+    selectedMonth !== null && selectedMonth !== -99
+      ? months.find((m) => m.index === selectedMonth)
+      : null;
 
   return (
     <section id="meses" className="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
@@ -88,8 +116,47 @@ export function MonthsGallery({
         </div>
       </div>
 
-      {/* Horizontal Filter Bar */}
-      <div className="mt-6 flex items-center gap-1.5 overflow-x-auto pb-2" role="tablist" aria-label="Filtrar por mês">
+      {/* Search + Horizontal Filter Bar */}
+      <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="relative w-full md:max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-ink-muted)]" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Pesquisar (ex.: avô, praia, capulana)…"
+            className="min-h-[40px] w-full rounded-lg border border-[var(--color-line-strong)] bg-white/90 pr-9 pl-9 text-xs text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]/75 focus:border-[var(--color-rose-accent)] focus:outline-none md:text-sm"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Limpar pesquisa"
+              className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded p-1 text-[var(--color-ink-muted)]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {isAdmin && missingEarlyMonths.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-ink-soft)]">
+            <span>Capítulos em falta:</span>
+            {missingEarlyMonths.map((m) => (
+              <button
+                key={m.index}
+                type="button"
+                onClick={() => onOpenAddPhotosForMonth(m.index)}
+                className="cursor-pointer font-semibold text-[var(--color-rose-accent)] underline underline-offset-2 hover:text-[var(--color-rose-hover)]"
+              >
+                + {m.titulo}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-2" role="tablist" aria-label="Filtrar por mês">
         <button
           type="button"
           role="tab"
@@ -102,6 +169,21 @@ export function MonthsGallery({
           }`}
         >
           Todos ({photos.length})
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedMonth === -99}
+          onClick={() => onSelectMonth(-99)}
+          className={`inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors md:text-sm ${
+            selectedMonth === -99
+              ? 'bg-[var(--color-rose-accent)] text-white'
+              : 'bg-[var(--color-paper-soft)] text-[var(--color-ink-soft)] hover:bg-[var(--color-rose-tint)] hover:text-[var(--color-ink)]'
+          }`}
+        >
+          <Star className={`h-3.5 w-3.5 ${selectedMonth === -99 ? 'fill-current' : ''}`} />
+          Favoritas ({favoriteIds.length})
         </button>
 
         {months.map((m) => {
@@ -367,9 +449,30 @@ export function MonthsGallery({
                         {foto.legenda && (
                           <p className="text-sm font-medium text-[var(--color-ink)]">{foto.legenda}</p>
                         )}
-                        <p className="mt-1 text-xs text-[var(--color-ink-muted)] tabular-nums">
-                          {formatarDataCurta(foto.data)} · {idadeNaFoto.texto}
-                        </p>
+                        <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[var(--color-ink-muted)] tabular-nums">
+                          <span>
+                            {formatarDataCurta(foto.data)} · {idadeNaFoto.texto}
+                          </span>
+                          {((engagements[foto.id]?.likes ?? 0) > 0 ||
+                            (engagements[foto.id]?.comments.length ?? 0) > 0 ||
+                            favoriteIds.includes(foto.id)) && (
+                            <span className="inline-flex shrink-0 items-center gap-2 text-[var(--color-rose-accent)]">
+                              {favoriteIds.includes(foto.id) && <Star className="h-3 w-3 fill-current" />}
+                              {(engagements[foto.id]?.likes ?? 0) > 0 && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Heart className="h-3 w-3 fill-current" />
+                                  {engagements[foto.id].likes}
+                                </span>
+                              )}
+                              {(engagements[foto.id]?.comments.length ?? 0) > 0 && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <MessageCircle className="h-3 w-3" />
+                                  {engagements[foto.id].comments.length}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </div>
                       </figcaption>
                     </button>
                   </figure>

@@ -1,4 +1,4 @@
-import { Bell, ImagePlus, Play } from 'lucide-react';
+import { Bell, ImagePlus, Play, Share2 } from 'lucide-react';
 import type { BirthDetails, PhotoItem } from '../types/album';
 import { calcularIdade, formatarDataExtenso, getNextMesversario, getTodayIso } from '../utils/dates';
 import { BotanicalOrnament } from './BotanicalOrnament';
@@ -104,6 +104,22 @@ export function HeroSection({
               </button>
 
               <PWAInstallButton variant="hero" />
+
+              <button
+                type="button"
+                onClick={() => {
+                  const text = encodeURIComponent(
+                    `Veja o álbum do primeiro ano de ${birthDetails.nomeCompleto || 'Isis Chume'}: ${window.location.origin}`
+                  );
+                  window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+                }}
+                aria-label="Partilhar álbum no WhatsApp"
+                title="Partilhar no WhatsApp"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--color-line-strong)] bg-[#fff2f7]/80 px-3.5 py-2.5 text-sm font-medium text-[var(--color-rose-accent)] transition hover:bg-white"
+              >
+                <Share2 className="h-4 w-4" />
+                <span className="hidden sm:inline">WhatsApp</span>
+              </button>
             </div>
           </div>
 

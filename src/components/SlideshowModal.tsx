@@ -1,7 +1,8 @@
-import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Music, Pause, Play, VolumeX, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { PhotoItem } from '../types/album';
 import { calcularIdade, formatarDataCurta } from '../utils/dates';
+import { lullabyPlayer } from '../utils/lullaby';
 
 interface SlideshowModalProps {
   photos: PhotoItem[];
@@ -12,6 +13,23 @@ interface SlideshowModalProps {
 export function SlideshowModal({ photos, startIndex = 0, onClose }: SlideshowModalProps) {
   const [index, setIndex] = useState(startIndex);
   const [playing, setPlaying] = useState(true);
+  const [musicOn, setMusicOn] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      lullabyPlayer.stop();
+    };
+  }, []);
+
+  function toggleMusic() {
+    if (musicOn) {
+      lullabyPlayer.stop();
+      setMusicOn(false);
+    } else {
+      const started = lullabyPlayer.start();
+      setMusicOn(started);
+    }
+  }
 
   const safeIndex = photos.length > 0 ? ((index % photos.length) + photos.length) % photos.length : 0;
   const current = photos[safeIndex];
@@ -56,6 +74,18 @@ export function SlideshowModal({ photos, startIndex = 0, onClose }: SlideshowMod
           {safeIndex + 1} / {photos.length}
         </p>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleMusic}
+            aria-label={musicOn ? 'Silenciar música suave' : 'Tocar música suave'}
+            title={musicOn ? 'Silenciar música suave' : 'Música suave'}
+            className={`flex min-h-[42px] items-center gap-1.5 cursor-pointer rounded-full px-3 text-xs font-medium transition ${
+              musicOn ? 'bg-[var(--color-rose-accent)] text-white' : 'bg-white/15 text-white hover:bg-white/25'
+            }`}
+          >
+            {musicOn ? <Music className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            <span className="hidden sm:inline">{musicOn ? 'Som ligado' : 'Música'}</span>
+          </button>
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}

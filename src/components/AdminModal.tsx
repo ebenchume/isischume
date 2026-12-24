@@ -1,30 +1,46 @@
 import {
+  CheckCircle2,
+  Circle,
   CloudUpload,
   Download,
   ImagePlus,
   KeyRound,
+  Lock,
   LogOut,
+  Plus,
   RefreshCw,
   ShieldCheck,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { AdminAuthRecord, GitHubConfig, PhotoItem } from '../types/album';
-import { getFirstYearMonths, getTodayIso, monthIndexFromDate } from '../utils/dates';
+import type {
+  AdminAuthRecord,
+  FamilyLockState,
+  GitHubConfig,
+  PhotoItem,
+  VaccineItem,
+} from '../types/album';
+import { formatarDataCurta, getFirstYearMonths, getTodayIso, monthIndexFromDate } from '../utils/dates';
 import { createId, generateSaltHex, hashPassword, prepararFicheiroMedia } from '../utils/media';
 
 interface AdminModalProps {
   isAdmin: boolean;
   adminAuth: AdminAuthRecord | null;
   githubConfig: GitHubConfig;
-  initialTab?: 'fotos' | 'github' | 'conta';
+  vaccines: VaccineItem[];
+  familyLock: FamilyLockState;
+  initialTab?: 'fotos' | 'vacinas' | 'github' | 'conta';
   initialMonth?: number;
   onSetupAdmin: (record: AdminAuthRecord, keepSignedIn: boolean) => void;
   onLoginSuccess: (keepSignedIn: boolean) => void;
   onLogout: () => void;
   onUpdatePassword: (record: AdminAuthRecord) => void;
   onAddPhotos: (items: PhotoItem[], pushToGitHub: boolean) => Promise<void>;
+  onSaveVaccine: (item: VaccineItem) => Promise<void>;
+  onDeleteVaccine: (id: string) => Promise<void>;
+  onUpdateFamilyLock: (payload: { ativo: boolean; codigo?: string; dica?: string }) => Promise<{ ok: boolean; error?: string }>;
   onSaveGitHubConfig: (cfg: GitHubConfig) => void;
   onSyncFromGitHub: (cfg: GitHubConfig) => Promise<number>;
   onExportBackup: () => void;
@@ -36,6 +52,8 @@ export function AdminModal({
   isAdmin,
   adminAuth,
   githubConfig,
+  vaccines,
+  familyLock,
   initialTab = 'fotos',
   initialMonth,
   onSetupAdmin,
@@ -43,6 +61,9 @@ export function AdminModal({
   onLogout,
   onUpdatePassword,
   onAddPhotos,
+  onSaveVaccine,
+  onDeleteVaccine,
+  onUpdateFamilyLock,
   onSaveGitHubConfig,
   onSyncFromGitHub,
   onExportBackup,
@@ -50,7 +71,12 @@ export function AdminModal({
   onClose,
 }: AdminModalProps) {
   const months = getFirstYearMonths();
-  const [activeTab, setActiveTab] = useState<'fotos' | 'github' | 'conta'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'fotos' | 'vacinas' | 'github' | 'conta'>(initialTab);
+  const [vacName, setVacName] = useState('');
+  const [vacAge, setVacAge] = useState('');
+  const [lockCode, setLockCode] = useState('');
+  const [lockHint, setLockHint] = useState(familyLock.dica ?? '');
+  const [lockFeedback, setLockFeedback] = useState('');
 
   // Auth states
   const [adminNome, setAdminNome] = useState(adminAuth?.nome ?? 'Pais da Isis');
@@ -400,47 +426,155 @@ export function AdminModal({
         ) : (
           /* LOGGED IN ADMIN WORKSPACE */
           <div className="mt-4">
-            <div className="flex gap-1 rounded-lg bg-[var(--color-paper-soft)] p-1" role="tablist">
+            <div className="flex gap-1 overflow-x-auto rounded-lg bg-[var(--color-paper-soft)] p-1" role="tablist">
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'fotos'}
                 onClick={() => setActiveTab('fotos')}
-                className={`min-h-[38px] flex-1 cursor-pointer rounded-md text-xs font-semibold transition-colors ${
+                className={`min-h-[38px] shrink-0 flex-1 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-xs font-semibold transition-colors ${
                   activeTab === 'fotos'
                     ? 'bg-white text-[var(--color-ink)] shadow-sm'
                     : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
                 }`}
               >
-                Adicionar fotos
+                Fotos
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'vacinas'}
+                onClick={() => setActiveTab('vacinas')}
+                className={`min-h-[38px] shrink-0 flex-1 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                  activeTab === 'vacinas'
+                    ? 'bg-white text-[var(--color-ink)] shadow-sm'
+                    : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
+                }`}
+              >
+                Vacinas
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'github'}
                 onClick={() => setActiveTab('github')}
-                className={`min-h-[38px] flex-1 cursor-pointer rounded-md text-xs font-semibold transition-colors ${
+                className={`min-h-[38px] shrink-0 flex-1 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-xs font-semibold transition-colors ${
                   activeTab === 'github'
                     ? 'bg-white text-[var(--color-ink)] shadow-sm'
                     : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
                 }`}
               >
-                GitHub Sync
+                GitHub
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'conta'}
                 onClick={() => setActiveTab('conta')}
-                className={`min-h-[38px] flex-1 cursor-pointer rounded-md text-xs font-semibold transition-colors ${
+                className={`min-h-[38px] shrink-0 flex-1 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-xs font-semibold transition-colors ${
                   activeTab === 'conta'
                     ? 'bg-white text-[var(--color-ink)] shadow-sm'
                     : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
                 }`}
               >
-                Conta e cópia
+                Privacidade
               </button>
             </div>
+
+            {/* TAB 1B: PRIVATE VACCINE CALENDAR */}
+            {activeTab === 'vacinas' && (
+              <div className="mt-5 space-y-4">
+                <p className="text-xs leading-relaxed text-[var(--color-ink-soft)]">
+                  Registo privado dos pais (visível apenas no painel de administrador) para acompanhar as vacinas e consultas do primeiro ano.
+                </p>
+
+                <ul className="max-h-64 space-y-2 overflow-y-auto pr-1">
+                  {vaccines.map((v) => (
+                    <li
+                      key={v.id}
+                      className="flex items-start justify-between gap-3 rounded-xl border border-[var(--color-line)] bg-white p-3"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void onSaveVaccine({
+                            ...v,
+                            tomada: !v.tomada,
+                            dataTomada: !v.tomada ? getTodayIso() : undefined,
+                          })
+                        }
+                        className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-left"
+                      >
+                        {v.tomada ? (
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-rose-accent)]" />
+                        ) : (
+                          <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-line-strong)]" />
+                        )}
+                        <div className="min-w-0">
+                          <p
+                            className={`text-xs font-semibold ${
+                              v.tomada ? 'text-[var(--color-ink-muted)] line-through' : 'text-[var(--color-ink)]'
+                            }`}
+                          >
+                            {v.nome}
+                          </p>
+                          <p className="text-[11px] text-[var(--color-ink-muted)] tabular-nums">
+                            {v.idadeAlvo}
+                            {v.dataTomada ? ` · Tomada em ${formatarDataCurta(v.dataTomada)}` : ''}
+                          </p>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void onDeleteVaccine(v.id)}
+                        aria-label="Remover vacina"
+                        className="cursor-pointer rounded p-1 text-[var(--color-ink-muted)] hover:text-[#9f2b40]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!vacName.trim()) return;
+                    await onSaveVaccine({
+                      id: createId('vac'),
+                      nome: vacName.trim(),
+                      idadeAlvo: vacAge.trim() || 'Consulta',
+                      tomada: false,
+                    });
+                    setVacName('');
+                    setVacAge('');
+                  }}
+                  className="flex flex-col gap-2 sm:flex-row"
+                >
+                  <input
+                    type="text"
+                    value={vacName}
+                    onChange={(e) => setVacName(e.target.value)}
+                    placeholder="Nova vacina ou consulta"
+                    className="min-h-[40px] flex-1 rounded-lg border border-[var(--color-line-strong)] bg-white px-3 text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={vacAge}
+                    onChange={(e) => setVacAge(e.target.value)}
+                    placeholder="Ex.: 9 meses"
+                    className="min-h-[40px] rounded-lg border border-[var(--color-line-strong)] bg-white px-3 text-xs sm:w-28"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg bg-[var(--color-rose-accent)] px-3.5 text-xs font-semibold text-white"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Adicionar
+                  </button>
+                </form>
+              </div>
+            )}
 
             {/* TAB 1: UPLOAD PHOTOS */}
             {activeTab === 'fotos' && (
@@ -654,9 +788,75 @@ export function AdminModal({
               </div>
             )}
 
-            {/* TAB 3: ACCOUNT & BACKUP */}
+            {/* TAB 3: PRIVACY, ACCOUNT & BACKUP */}
             {activeTab === 'conta' && (
               <div className="mt-5 space-y-5">
+                <div className="rounded-xl border border-[var(--color-line)] bg-white p-4 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-[var(--color-rose-accent)]" />
+                    <h3 className="font-editorial text-xl font-semibold text-[var(--color-ink)]">
+                      Código da família (álbum privado)
+                    </h3>
+                  </div>
+                  <p className="text-xs text-[var(--color-ink-soft)]">
+                    {familyLock.ativo
+                      ? 'O álbum está protegido com um código de família.'
+                      : 'Opcional: defina um código para que apenas familiares convidados vejam as fotos.'}
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="password"
+                      value={lockCode}
+                      onChange={(e) => setLockCode(e.target.value)}
+                      placeholder="Novo código (mín. 4 dígitos)"
+                      className="min-h-[40px] rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-paper)] px-3 text-xs"
+                    />
+                    <input
+                      type="text"
+                      value={lockHint}
+                      onChange={(e) => setLockHint(e.target.value)}
+                      placeholder="Dica opcional (ex.: data especial)"
+                      className="min-h-[40px] rounded-lg border border-[var(--color-line-strong)] bg-[var(--color-paper)] px-3 text-xs"
+                    />
+                  </div>
+                  {lockFeedback && (
+                    <p className="text-xs font-medium text-[var(--color-ink-soft)]">{lockFeedback}</p>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const res = await onUpdateFamilyLock({
+                          ativo: true,
+                          codigo: lockCode.trim(),
+                          dica: lockHint.trim(),
+                        });
+                        if (res.ok) {
+                          setLockCode('');
+                          setLockFeedback('Código de família ativado.');
+                        } else {
+                          setLockFeedback(res.error || 'Erro ao ativar.');
+                        }
+                      }}
+                      className="min-h-[38px] cursor-pointer rounded-lg bg-[var(--color-rose-accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--color-rose-hover)]"
+                    >
+                      {familyLock.ativo ? 'Atualizar código' : 'Ativar proteção'}
+                    </button>
+                    {familyLock.ativo && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await onUpdateFamilyLock({ ativo: false });
+                          if (res.ok) setLockFeedback('Proteção desativada.');
+                        }}
+                        className="min-h-[38px] cursor-pointer rounded-lg border border-[var(--color-line-strong)] px-3 text-xs font-medium text-[#9f2b40]"
+                      >
+                        Desativar
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 <div className="rounded-xl border border-[var(--color-line)] bg-white p-4">
                   <h3 className="font-editorial text-xl font-semibold text-[var(--color-ink)]">
                     Cópia de segurança

@@ -3,7 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminModal } from './components/AdminModal';
 import { CapulanaSpotlight } from './components/CapulanaSpotlight';
 import { DiaryChapter } from './components/DiaryChapter';
+import { FamilyLockGate } from './components/FamilyLockGate';
 import { FamilyMessages } from './components/FamilyMessages';
+import { GrowthAndMilestones } from './components/GrowthAndMilestones';
 import { HeroSection } from './components/HeroSection';
 import { HolidayGreetingBanner } from './components/HolidayGreetingBanner';
 import { MonthsGallery } from './components/MonthsGallery';
@@ -12,8 +14,31 @@ import { PhotoLightbox } from './components/PhotoLightbox';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RemindersModal } from './components/RemindersModal';
 import { SlideshowModal } from './components/SlideshowModal';
+import { TimeCapsuleSection } from './components/TimeCapsuleSection';
 import { TopNav } from './components/TopNav';
 import { VisitCounter } from './components/VisitCounter';
+import {
+  commentCloudPhoto,
+  deleteCloudCapsule,
+  deleteCloudDiary,
+  deleteCloudGrowth,
+  deleteCloudMessage,
+  deleteCloudMilestone,
+  deleteCloudPhoto,
+  deleteCloudVaccine,
+  fetchCloudAlbum,
+  likeCloudPhoto,
+  syncCloudCapsule,
+  syncCloudDiary,
+  syncCloudGrowth,
+  syncCloudMessage,
+  syncCloudMilestone,
+  syncCloudPhoto,
+  syncCloudVaccine,
+  toggleCloudFavorite,
+  updateCloudLock,
+  verifyCloudUnlock,
+} from './lib/cloudSync';
 import {
   buildBackupJson,
   DEFAULT_BIRTH_DETAILS,
@@ -42,20 +67,33 @@ import {
   saveReminderSettings,
 } from './lib/db';
 import { CURATED_DIARY_NOTES, CURATED_PHOTOS } from './data/curatedAlbum';
+import {
+  DEFAULT_GROWTH_RECORDS,
+  DEFAULT_MILESTONES,
+  DEFAULT_VACCINES,
+} from './data/extraDefaults';
 import { pullPhotosFromGitHub, pushPhotoToGitHub } from './lib/github';
 import type {
   AdminAuthRecord,
   BirthDetails,
   DiaryEntry,
+  FamilyLockState,
   FamilyMessage,
   GitHubConfig,
+  GrowthRecord,
+  MilestoneItem,
   NavSection,
+  PhotoEngagement,
   PhotoItem,
   ReminderSettings,
+  TimeCapsuleLetter,
   ToastNotice,
+  VaccineItem,
 } from './types/album';
 import { calcularIdade, getMonthLabel, getTodayIso } from './utils/dates';
 import { createId } from './utils/media';
+
+const FAMILY_UNLOCK_SESSION_KEY = 'isis_family_unlocked_v1';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('inicio');
@@ -64,6 +102,20 @@ export default function App() {
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [messages, setMessages] = useState<FamilyMessage[]>([]);
   const [diaryEntries, setDiaryEntries] = useState<DiaryEntry[]>([]);
+  const [growth, setGrowth] = useState<GrowthRecord[]>(DEFAULT_GROWTH_RECORDS);
+  const [milestones, setMilestones] = useState<MilestoneItem[]>(DEFAULT_MILESTONES);
+  const [capsules, setCapsules] = useState<TimeCapsuleLetter[]>([]);
+  const [engagements, setEngagements] = useState<Record<string, PhotoEngagement>>({});
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
+  const [vaccines, setVaccines] = useState<VaccineItem[]>(DEFAULT_VACCINES);
+  const [familyLock, setFamilyLock] = useState<FamilyLockState>({ ativo: false });
+  const [familyUnlocked, setFamilyUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(FAMILY_UNLOCK_SESSION_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [birthDetails, setBirthDetails] = useState<BirthDetails>(DEFAULT_BIRTH_DETAILS);
   const [reminderSettings, setReminderSettings] = useState<ReminderSettings>(DEFAULT_REMINDER_SETTINGS);
   const [adminAuth, setAdminAuth] = useState<AdminAuthRecord | null>(null);
@@ -72,7 +124,7 @@ export default function App() {
 
   // Modals
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [adminInitialTab, setAdminInitialTab] = useState<'fotos' | 'github' | 'conta'>('fotos');
+  const [adminInitialTab, setAdminInitialTab] = useState<'fotos' | 'vacinas' | 'github' | 'conta'>('fotos');
   const [adminInitialMonth, setAdminInitialMonth] = useState<number | undefined>(undefined);
   const [remindersOpen, setRemindersOpen] = useState(false);
   const [lightboxId, setLightboxId] = useState<string | null>(null);
@@ -88,7 +140,7 @@ export default function App() {
     }, 3800);
   }, []);
 
-  // Hydrate persistent state
+  // Hydrate persistent state (IndexedDB + multi-device server sync)
   useEffect(() => {
     setBirthDetails(loadBirthDetails());
     setReminderSettings(loadReminderSettings());
@@ -98,10 +150,11 @@ export default function App() {
 
     void (async () => {
       const hidden = new Set(loadHiddenIds());
-      const [loadedPhotos, loadedMessages, loadedDiary] = await Promise.all([
+      const [loadedPhotos, loadedMessages, loadedDiary, cloud] = await Promise.all([
         loadPhotos(),
         loadMessages(),
         loadDiaryEntries(),
+        fetchCloudAlbum(),
       ]);
 
       const photoMap = new Map<string, PhotoItem>();
@@ -111,8 +164,22 @@ export default function App() {
       for (const item of loadedPhotos) {
         if (!hidden.has(item.id)) photoMap.set(item.id, item);
       }
+      if (cloud?.customPhotos) {
+        for (const item of cloud.customPhotos) {
+          if (!hidden.has(item.id)) photoMap.set(item.id, item);
+        }
+      }
       const mergedPhotos = Array.from(photoMap.values()).sort(
         (a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm
+      );
+
+      const messageMap = new Map<string, FamilyMessage>();
+      for (const msg of loadedMessages) messageMap.set(msg.id, msg);
+      if (cloud?.messages) {
+        for (const msg of cloud.messages) messageMap.set(msg.id, msg);
+      }
+      const mergedMessages = Array.from(messageMap.values()).sort((a, b) =>
+        b.criadoEm.localeCompare(a.criadoEm)
       );
 
       const diaryMap = new Map<string, DiaryEntry>();
@@ -122,13 +189,61 @@ export default function App() {
       for (const entry of loadedDiary) {
         if (!hidden.has(entry.id)) diaryMap.set(entry.id, entry);
       }
+      if (cloud?.diaryEntries) {
+        for (const entry of cloud.diaryEntries) {
+          if (!hidden.has(entry.id)) diaryMap.set(entry.id, entry);
+        }
+      }
       const mergedDiary = Array.from(diaryMap.values()).sort(
         (a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm
       );
 
+      const growthMap = new Map<string, GrowthRecord>();
+      for (const rec of DEFAULT_GROWTH_RECORDS) {
+        if (!hidden.has(rec.id)) growthMap.set(rec.id, rec);
+      }
+      if (cloud?.growth) {
+        for (const rec of cloud.growth) {
+          if (!hidden.has(rec.id)) growthMap.set(rec.id, rec);
+        }
+      }
+      const mergedGrowth = Array.from(growthMap.values()).sort((a, b) =>
+        b.data.localeCompare(a.data)
+      );
+
+      const milestoneMap = new Map<string, MilestoneItem>();
+      for (const ms of DEFAULT_MILESTONES) {
+        if (!hidden.has(ms.id)) milestoneMap.set(ms.id, ms);
+      }
+      if (cloud?.milestones) {
+        for (const ms of cloud.milestones) {
+          if (!hidden.has(ms.id)) milestoneMap.set(ms.id, ms);
+        }
+      }
+
+      const vaccineMap = new Map<string, VaccineItem>();
+      for (const vac of DEFAULT_VACCINES) {
+        if (!hidden.has(vac.id)) vaccineMap.set(vac.id, vac);
+      }
+      if (cloud?.vaccines) {
+        for (const vac of cloud.vaccines) {
+          if (!hidden.has(vac.id)) vaccineMap.set(vac.id, vac);
+        }
+      }
+
       setPhotos(mergedPhotos);
-      setMessages(loadedMessages);
+      setMessages(mergedMessages);
       setDiaryEntries(mergedDiary);
+      setGrowth(mergedGrowth);
+      setMilestones(Array.from(milestoneMap.values()));
+      setVaccines(Array.from(vaccineMap.values()));
+
+      if (cloud) {
+        setCapsules(cloud.capsules ?? []);
+        setEngagements(cloud.engagements ?? {});
+        setFavoriteIds(cloud.favoriteIds ?? []);
+        setFamilyLock(cloud.lock ?? { ativo: false });
+      }
     })();
   }, []);
 
@@ -173,6 +288,34 @@ export default function App() {
     reminderSettings.ativo &&
     currentMonthPhotoCount === 0 &&
     !reminderSettings.mesesDispensados.includes(currentMonthIdx);
+
+  // Handle PWA launcher shortcuts (?atalho=mes-atual|mensagens|diario|capsula)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const shortcut = params.get('atalho');
+    if (!shortcut) return;
+
+    const timer = window.setTimeout(() => {
+      if (shortcut === 'mes-atual') {
+        setSelectedMonth(currentMonthIdx);
+        document.getElementById('meses')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (shortcut === 'mensagens') {
+        setActiveSection('mensagens');
+        document.getElementById('mensagens')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (shortcut === 'diario') {
+        setActiveSection('diario');
+        document.getElementById('diario')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (shortcut === 'capsula') {
+        document.getElementById('capsula')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      params.delete('atalho');
+      const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [currentMonthIdx]);
 
   // Fire a gentle browser notification once per month if permitted and no photos yet
   useEffect(() => {
@@ -232,6 +375,7 @@ export default function App() {
         }
       }
       await savePhoto(enriched);
+      void syncCloudPhoto(enriched);
       savedList.push(enriched);
     }
     setPhotos((prev) =>
@@ -250,6 +394,9 @@ export default function App() {
     if (!target) return;
     const updated = { ...target, legenda };
     await savePhoto(updated);
+    if (!id.startsWith('curada-')) {
+      void syncCloudPhoto(updated);
+    }
     setPhotos((prev) => prev.map((p) => (p.id === id ? updated : p)));
     pushToast('Legenda atualizada.', 'sucesso');
   }
@@ -260,8 +407,61 @@ export default function App() {
       saveHiddenIds(nextHidden);
     }
     await removePhoto(id);
+    void deleteCloudPhoto(id);
     setPhotos((prev) => prev.filter((p) => p.id !== id));
     pushToast('Fotografia removida do álbum.', 'info');
+  }
+
+  async function handleToggleFavorite(photoId: string) {
+    setFavoriteIds((prev) =>
+      prev.includes(photoId) ? prev.filter((id) => id !== photoId) : [...prev, photoId]
+    );
+    const res = await toggleCloudFavorite(photoId);
+    if (res) {
+      setFavoriteIds(res.favoriteIds);
+      pushToast(res.favorited ? 'Guardada nas favoritas!' : 'Removida das favoritas.', 'sucesso');
+    } else {
+      pushToast('Favorita atualizada neste dispositivo.', 'info');
+    }
+  }
+
+  async function handleLikePhoto(photoId: string) {
+    setEngagements((prev) => {
+      const current = prev[photoId] ?? { likes: 0, comments: [] };
+      return {
+        ...prev,
+        [photoId]: { ...current, likes: current.likes + 1 },
+      };
+    });
+    const res = await likeCloudPhoto(photoId);
+    if (res?.engagement) {
+      setEngagements((prev) => ({ ...prev, [photoId]: res.engagement }));
+    }
+  }
+
+  async function handleAddComment(photoId: string, autor: string, texto: string) {
+    const newComment = {
+      id: createId('cmt'),
+      autor,
+      texto,
+      criadoEm: Date.now(),
+    };
+    setEngagements((prev) => {
+      const current = prev[photoId] ?? { likes: 0, comments: [] };
+      return {
+        ...prev,
+        [photoId]: { ...current, comments: [...current.comments, newComment] },
+      };
+    });
+    const res = await commentCloudPhoto(photoId, {
+      id: newComment.id,
+      autor,
+      texto,
+    });
+    if (res?.engagement) {
+      setEngagements((prev) => ({ ...prev, [photoId]: res.engagement }));
+    }
+    pushToast('Comentário adicionado com carinho.', 'sucesso');
   }
 
   async function handleAddMessage(payload: {
@@ -279,12 +479,14 @@ export default function App() {
       criadoEm: new Date().toISOString(),
     };
     await saveMessage(msg);
+    void syncCloudMessage(msg);
     setMessages((prev) => [msg, ...prev]);
     pushToast('Mensagem guardada com carinho no mural.', 'sucesso');
   }
 
   async function handleDeleteMessage(id: string) {
     await removeMessage(id);
+    void deleteCloudMessage(id);
     setMessages((prev) => prev.filter((m) => m.id !== id));
     pushToast('Mensagem removida.', 'info');
   }
@@ -301,6 +503,7 @@ export default function App() {
         criadoEm: existing?.criadoEm ?? Date.now(),
       };
       await saveDiaryEntry(updated);
+      void syncCloudDiary(updated);
       setDiaryEntries((prev) =>
         prev
           .map((d) => (d.id === existingId ? updated : d))
@@ -316,6 +519,7 @@ export default function App() {
       criadoEm: Date.now(),
     };
     await saveDiaryEntry(entry);
+    void syncCloudDiary(entry);
     setDiaryEntries((prev) =>
       [entry, ...prev].sort((a, b) => b.data.localeCompare(a.data) || b.criadoEm - a.criadoEm)
     );
@@ -328,8 +532,125 @@ export default function App() {
       saveHiddenIds(nextHidden);
     }
     await removeDiaryEntry(id);
+    void deleteCloudDiary(id);
     setDiaryEntries((prev) => prev.filter((d) => d.id !== id));
     pushToast('Anotação removida do diário.', 'info');
+  }
+
+  async function handleSaveGrowth(item: GrowthRecord) {
+    setGrowth((prev) => {
+      const exists = prev.some((r) => r.id === item.id);
+      const next = exists ? prev.map((r) => (r.id === item.id ? item : r)) : [item, ...prev];
+      return next.sort((a, b) => b.data.localeCompare(a.data));
+    });
+    await syncCloudGrowth(item);
+    pushToast('Medição de crescimento registada.', 'sucesso');
+  }
+
+  async function handleDeleteGrowth(id: string) {
+    if (id.startsWith('crescimento-')) {
+      saveHiddenIds(Array.from(new Set([...loadHiddenIds(), id])));
+    }
+    setGrowth((prev) => prev.filter((r) => r.id !== id));
+    await deleteCloudGrowth(id);
+    pushToast('Medição removida.', 'info');
+  }
+
+  async function handleSaveMilestone(item: MilestoneItem) {
+    setMilestones((prev) => {
+      const exists = prev.some((m) => m.id === item.id);
+      return exists ? prev.map((m) => (m.id === item.id ? item : m)) : [...prev, item];
+    });
+    await syncCloudMilestone(item);
+    pushToast('Marco guardado em «Primeiras vezes».', 'sucesso');
+  }
+
+  async function handleDeleteMilestone(id: string) {
+    if (id.startsWith('marco-')) {
+      saveHiddenIds(Array.from(new Set([...loadHiddenIds(), id])));
+    }
+    setMilestones((prev) => prev.filter((m) => m.id !== id));
+    await deleteCloudMilestone(id);
+    pushToast('Marco removido.', 'info');
+  }
+
+  async function handleSaveCapsule(letter: Omit<TimeCapsuleLetter, 'bloqueada'>) {
+    const res = await syncCloudCapsule(letter);
+    const saved: TimeCapsuleLetter = res?.item ?? {
+      ...letter,
+      bloqueada: letter.abrirEmIso > todayIso,
+      mensagem: letter.abrirEmIso > todayIso ? '' : letter.mensagem,
+    };
+    setCapsules((prev) => [saved, ...prev.filter((c) => c.id !== saved.id)]);
+    pushToast('Carta selada na cápsula do tempo!', 'sucesso');
+  }
+
+  async function handleDeleteCapsule(id: string) {
+    setCapsules((prev) => prev.filter((c) => c.id !== id));
+    await deleteCloudCapsule(id);
+    pushToast('Carta removida da cápsula.', 'info');
+  }
+
+  async function handleSaveVaccine(item: VaccineItem) {
+    setVaccines((prev) => {
+      const exists = prev.some((v) => v.id === item.id);
+      return exists ? prev.map((v) => (v.id === item.id ? item : v)) : [...prev, item];
+    });
+    await syncCloudVaccine(item);
+    pushToast('Registo de vacina atualizado.', 'sucesso');
+  }
+
+  async function handleDeleteVaccine(id: string) {
+    if (id.startsWith('vac-')) {
+      saveHiddenIds(Array.from(new Set([...loadHiddenIds(), id])));
+    }
+    setVaccines((prev) => prev.filter((v) => v.id !== id));
+    await deleteCloudVaccine(id);
+    pushToast('Vacina removida do calendário.', 'info');
+  }
+
+  async function handleUpdateFamilyLock(payload: {
+    ativo: boolean;
+    codigo?: string;
+    dica?: string;
+  }): Promise<{ ok: boolean; error?: string }> {
+    const res = await updateCloudLock(payload);
+    if (res.error) {
+      pushToast(res.error, 'erro');
+      return { ok: false, error: res.error };
+    }
+    if (res.lock) {
+      setFamilyLock(res.lock);
+      if (res.lock.ativo) {
+        try {
+          sessionStorage.setItem(FAMILY_UNLOCK_SESSION_KEY, '1');
+        } catch {
+          // ignore
+        }
+        setFamilyUnlocked(true);
+      }
+      pushToast(
+        res.lock.ativo
+          ? 'Código privado da família ativado.'
+          : 'Código privado desativado.',
+        'sucesso'
+      );
+    }
+    return { ok: true };
+  }
+
+  async function handleUnlockFamily(codigo: string): Promise<{ ok: boolean; error?: string }> {
+    const res = await verifyCloudUnlock(codigo);
+    if (res.ok) {
+      try {
+        sessionStorage.setItem(FAMILY_UNLOCK_SESSION_KEY, '1');
+      } catch {
+        // ignore
+      }
+      setFamilyUnlocked(true);
+      pushToast('Bem-vindo(a) ao álbum da Isis Chume!', 'sucesso');
+    }
+    return res;
   }
 
   function handleSaveBirthDetails(details: BirthDetails) {
@@ -384,10 +705,25 @@ export default function App() {
   }
 
   function handlePlayMonthSlideshow(monthIndex: number | null) {
-    const subset = monthIndex === null ? photos : photos.filter((p) => p.mes === monthIndex);
+    const subset =
+      monthIndex === -99
+        ? photos.filter((p) => favoriteIds.includes(p.id))
+        : monthIndex === null
+          ? photos
+          : photos.filter((p) => p.mes === monthIndex);
     if (subset.length > 0) {
       setSlideshowPhotos(subset);
     }
+  }
+
+  const lightboxPhotos = useMemo(() => {
+    if (selectedMonth === -99) return photos.filter((p) => favoriteIds.includes(p.id));
+    if (selectedMonth === null) return photos;
+    return photos.filter((p) => p.mes === selectedMonth);
+  }, [photos, selectedMonth, favoriteIds]);
+
+  if (familyLock.ativo && !familyUnlocked && !isAdmin) {
+    return <FamilyLockGate lock={familyLock} onUnlock={handleUnlockFamily} />;
   }
 
   return (
@@ -481,10 +817,27 @@ export default function App() {
           photos={photos}
           selectedMonth={selectedMonth}
           isAdmin={isAdmin}
+          favoriteIds={favoriteIds}
+          engagements={engagements}
           onSelectMonth={setSelectedMonth}
           onOpenLightbox={(id) => setLightboxId(id)}
           onOpenAddPhotosForMonth={(monthIdx) => handleOpenAddPhotos(monthIdx)}
           onPlayMonthSlideshow={handlePlayMonthSlideshow}
+        />
+
+        <GrowthAndMilestones
+          growth={growth}
+          milestones={milestones}
+          photos={photos}
+          isAdmin={isAdmin}
+          onSaveGrowth={handleSaveGrowth}
+          onDeleteGrowth={handleDeleteGrowth}
+          onSaveMilestone={handleSaveMilestone}
+          onDeleteMilestone={handleDeleteMilestone}
+          onOpenLightbox={(id) => {
+            setSelectedMonth(null);
+            setLightboxId(id);
+          }}
         />
 
         <FamilyMessages
@@ -492,6 +845,13 @@ export default function App() {
           isAdmin={isAdmin}
           onAddMessage={handleAddMessage}
           onDeleteMessage={handleDeleteMessage}
+        />
+
+        <TimeCapsuleSection
+          capsules={capsules}
+          isAdmin={isAdmin}
+          onSaveCapsule={handleSaveCapsule}
+          onDeleteCapsule={handleDeleteCapsule}
         />
 
         <DiaryChapter
@@ -550,6 +910,8 @@ export default function App() {
           isAdmin={isAdmin}
           adminAuth={adminAuth}
           githubConfig={githubConfig}
+          vaccines={vaccines}
+          familyLock={familyLock}
           initialTab={adminInitialTab}
           initialMonth={adminInitialMonth}
           onSetupAdmin={(record, keep) => {
@@ -575,6 +937,9 @@ export default function App() {
             pushToast('Palavra-passe atualizada.', 'sucesso');
           }}
           onAddPhotos={handleAddPhotos}
+          onSaveVaccine={handleSaveVaccine}
+          onDeleteVaccine={handleDeleteVaccine}
+          onUpdateFamilyLock={handleUpdateFamilyLock}
           onSaveGitHubConfig={(cfg) => {
             setGithubConfig(cfg);
             saveGitHubConfig(cfg);
@@ -600,13 +965,20 @@ export default function App() {
 
       {lightboxId && (
         <PhotoLightbox
-          photos={selectedMonth === null ? photos : photos.filter((p) => p.mes === selectedMonth)}
+          photos={lightboxPhotos}
           activeId={lightboxId}
           isAdmin={isAdmin}
+          childName={birthDetails.nomeCompleto || 'Isis Chume'}
+          favoriteIds={favoriteIds}
+          engagements={engagements}
           onClose={() => setLightboxId(null)}
           onSelectId={setLightboxId}
           onUpdateCaption={handleUpdatePhotoCaption}
           onDeletePhoto={handleDeletePhoto}
+          onToggleFavorite={handleToggleFavorite}
+          onLikePhoto={handleLikePhoto}
+          onAddComment={handleAddComment}
+          onNotifyToast={pushToast}
         />
       )}
 
