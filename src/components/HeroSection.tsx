@@ -2,6 +2,7 @@ import { Bell, ImagePlus, Play } from 'lucide-react';
 import type { BirthDetails, PhotoItem } from '../types/album';
 import { calcularIdade, formatarDataExtenso, getNextMesversario, getTodayIso } from '../utils/dates';
 import { BotanicalOrnament } from './BotanicalOrnament';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeroSectionProps {
   birthDetails: BirthDetails;
@@ -101,6 +102,8 @@ export function HeroSection({
                 <Bell className="h-4 w-4" />
                 {currentMonthHasPhotos ? 'Lembretes mensais' : 'Ativar lembrete do mês'}
               </button>
+
+              <PWAInstallButton variant="hero" />
             </div>
           </div>
 

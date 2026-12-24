@@ -7,7 +7,9 @@ import { FamilyMessages } from './components/FamilyMessages';
 import { HeroSection } from './components/HeroSection';
 import { HolidayGreetingBanner } from './components/HolidayGreetingBanner';
 import { MonthsGallery } from './components/MonthsGallery';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PhotoLightbox } from './components/PhotoLightbox';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { RemindersModal } from './components/RemindersModal';
 import { SlideshowModal } from './components/SlideshowModal';
 import { TopNav } from './components/TopNav';
@@ -535,9 +537,12 @@ export default function App() {
             >
               {isAdmin ? 'Painel Admin' : 'Admin'}
             </button>
+            <PWAInstallButton variant="footer" />
           </div>
         </div>
       </footer>
+
+      <OfflineIndicator />
 
       {/* Modals */}
       {adminModalOpen && (
