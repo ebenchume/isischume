@@ -48,8 +48,8 @@ export function HeroSection({
               Álbum do primeiro ano · Nasceu a {formatarDataExtenso(birthDetails.dataNascimento)}
             </p>
 
-            <h1 className="font-editorial mt-3 text-[clamp(2.9rem,7vw,5.25rem)] leading-[0.98] font-semibold tracking-tight text-[var(--color-ink)]">
-              Isis Eben Chume
+            <h1 className="font-editorial mt-3 text-[clamp(2.9rem,7vw,5.25rem)] leading-[0.98] font-semibold tracking-tight text-[#b0185a]">
+              {birthDetails.nomeCompleto || 'Isis Chume'}
             </h1>
 
             <p className="font-editorial mt-4 text-xl text-[var(--color-rose-accent)] italic md:text-2xl">
@@ -122,22 +122,26 @@ export function HeroSection({
                   ) : (
                     <img
                       src={featuredSrc}
-                      alt={featuredPhoto.legenda || 'Fotografia em destaque de Isis Eben Chume'}
+                      alt={featuredPhoto.legenda || 'Fotografia em destaque de Isis Chume'}
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover object-top"
+                      className={`h-full w-full object-cover ${
+                        featuredPhoto.id === 'curada-rn-primeiro-dia-capa'
+                          ? 'object-center'
+                          : 'object-top'
+                      }`}
                     />
                   )}
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2a1720]/80 via-[#2a1720]/30 to-transparent p-5 text-white">
-                    <p className="font-editorial text-xl leading-snug">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#6b0d38]/85 via-[#6b0d38]/35 to-transparent p-5 text-white">
+                    <p className="font-editorial text-xl leading-snug text-white">
                       {featuredPhoto.legenda || 'Memória em destaque'}
                     </p>
-                    <p className="mt-1 text-xs text-white/85 tabular-nums">
+                    <p className="mt-1 text-xs text-pink-50/90 tabular-nums">
                       {calcularIdade(featuredPhoto.data).texto}
                     </p>
                   </div>
                 </>
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#f7e1e9] to-[#efcad8] p-8 text-center">
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[#f4bdd2] to-[#e68fb1] p-8 text-center">
                   <div className="relative flex items-center justify-center text-[var(--color-rose-accent)]/70">
                     <BotanicalOrnament variant="wreath" className="h-44 w-44 md:h-52 md:w-52" />
                     <div className="absolute inset-0 flex flex-col items-center justify-center">

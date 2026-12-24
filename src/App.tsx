@@ -504,7 +504,7 @@ export default function App() {
           <div className="space-y-1">
             <p>
               <span className="font-editorial text-base font-semibold text-[var(--color-ink)]">
-                Isis Eben Chume
+                {birthDetails.nomeCompleto || 'Isis Chume'}
               </span>{' '}
               · Nascida em 25 de abril de 2026
             </p>

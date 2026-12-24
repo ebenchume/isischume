@@ -116,7 +116,7 @@ export function DiaryChapter({
     onSaveBirthDetails({
       ...birthDraft,
       dataNascimento: birthDetails.dataNascimento,
-      nomeCompleto: birthDraft.nomeCompleto.trim() || 'Isis Eben Chume',
+      nomeCompleto: birthDraft.nomeCompleto.trim() || 'Isis Chume',
     });
     setEditingBirth(false);
   }

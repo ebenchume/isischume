@@ -24,12 +24,12 @@ const LS_GITHUB_CFG = 'isisCfg'; // Compatible with the attached album HTML
 const LS_HIDDEN_IDS = 'isis_hidden_curated_v1';
 
 export const DEFAULT_BIRTH_DETAILS: BirthDetails = {
-  nomeCompleto: 'Isis Eben Chume',
+  nomeCompleto: 'Isis Chume',
   dataNascimento: ISIS_BIRTH_ISO,
-  horaNascimento: '',
-  localNascimento: '',
-  pesoNascimento: '',
-  alturaNascimento: '',
+  horaNascimento: '13:20',
+  localNascimento: 'Hospital Provincial de Inhambane',
+  pesoNascimento: '3000 gr',
+  alturaNascimento: '50 cm',
   mensagemBoasVindas:
     'Um caderno de memórias delicado para guardar cada sorriso, descoberta e palavra de carinho do primeiro ano da nossa Isis.',
 };
@@ -172,7 +172,19 @@ function safeSetJson(key: string, value: unknown): void {
 
 export function loadBirthDetails(): BirthDetails {
   const saved = safeGetJson<Partial<BirthDetails>>(LS_BIRTH, {});
-  return { ...DEFAULT_BIRTH_DETAILS, ...saved };
+  const migratedName =
+    !saved.nomeCompleto || saved.nomeCompleto === 'Isis Eben Chume'
+      ? DEFAULT_BIRTH_DETAILS.nomeCompleto
+      : saved.nomeCompleto;
+  return {
+    ...DEFAULT_BIRTH_DETAILS,
+    ...saved,
+    nomeCompleto: migratedName,
+    horaNascimento: saved.horaNascimento?.trim() || DEFAULT_BIRTH_DETAILS.horaNascimento,
+    localNascimento: saved.localNascimento?.trim() || DEFAULT_BIRTH_DETAILS.localNascimento,
+    pesoNascimento: saved.pesoNascimento?.trim() || DEFAULT_BIRTH_DETAILS.pesoNascimento,
+    alturaNascimento: saved.alturaNascimento?.trim() || DEFAULT_BIRTH_DETAILS.alturaNascimento,
+  };
 }
 
 export function saveBirthDetails(details: BirthDetails): void {

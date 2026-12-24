@@ -177,7 +177,7 @@ export function MonthsGallery({
                         )}
                       </>
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#f8e3eb] to-[#ecc4d4] p-4 text-[var(--color-rose-accent)]/75">
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#f4bdd2] to-[#e48cb0] p-4 text-[var(--color-rose-accent)]/85">
                         <BotanicalOrnament variant={ornament} className="h-16 w-16" />
                         <span className="font-editorial mt-2 text-lg text-[var(--color-ink-muted)] tabular-nums">
                           {m.numeroLabel}

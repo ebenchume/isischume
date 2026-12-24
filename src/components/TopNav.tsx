@@ -39,7 +39,7 @@ export function TopNav({
             }}
             className="font-editorial shrink-0 whitespace-nowrap text-xl font-semibold tracking-tight text-[var(--color-ink)] transition-colors hover:text-[var(--color-rose-accent)] md:text-2xl"
           >
-            Isis Eben Chume
+            Isis Chume
           </a>
 
           {/* Zone 2: 4 clean single-line text nav links (desktop) */}

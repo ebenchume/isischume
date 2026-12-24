@@ -113,7 +113,7 @@ export function CapulanaSpotlight({
                   key={act.id}
                   type="button"
                   onClick={() => onOpenLightbox(act.photo.id)}
-                  className={`group flex w-[78vw] max-w-[320px] shrink-0 snap-center cursor-pointer flex-col rounded-sm border border-[var(--color-line)] bg-[#fffdfd] p-3 pb-5 text-left shadow-[0_14px_32px_-20px_rgba(47,23,35,0.28)] transition duration-300 ease-out hover:z-10 hover:translate-y-[-6px] hover:rotate-0 hover:border-[var(--color-rose-accent)]/60 hover:shadow-[0_22px_40px_-22px_rgba(192,58,107,0.32)] md:w-auto md:max-w-none ${act.tiltClass}`}
+                  className={`group flex w-[78vw] max-w-[320px] shrink-0 snap-center cursor-pointer flex-col rounded-sm border border-[var(--color-line)] bg-[#fff1f6] p-3 pb-5 text-left shadow-[0_14px_32px_-20px_rgba(125,17,66,0.34)] transition duration-300 ease-out hover:z-10 hover:translate-y-[-6px] hover:rotate-0 hover:border-[var(--color-rose-accent)]/75 hover:shadow-[0_22px_40px_-22px_rgba(214,40,110,0.42)] md:w-auto md:max-w-none ${act.tiltClass}`}
                 >
                   <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--color-paper-deep)]/40">
                     <img

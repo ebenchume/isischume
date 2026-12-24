@@ -1,6 +1,6 @@
 {
   "name": "Álbum da Isis",
-  "description": "Álbum de fotografias personalizado de Isis Eben Chume, nascida em 25 de abril de 2026, com capítulos mensais do primeiro ano, mensagens de familiares e diário de bordo.",
+  "description": "Álbum de fotografias personalizado de Isis Chume, nascida em 25 de abril de 2026, com capítulos mensais do primeiro ano, mensagens de familiares e diário de bordo.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

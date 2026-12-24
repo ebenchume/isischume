@@ -1,13 +1,36 @@
 import type { DiaryEntry, PhotoItem } from '../types/album';
 
 /**
- * Curated & edited selection of Isis Eben Chume's real photographs and videos.
- * Original newborn photos are dated 2026-04-30 (5 days old).
+ * Curated & edited selection of Isis Chume's real photographs and videos.
+ * Original newborn photos include her very first day of life (2026-04-25) and 2026-04-30.
  * Other WhatsApp memories are organized into their corresponding first-year month chapters
  * (editable anytime inside the Admin panel).
  */
 export const CURATED_PHOTOS: PhotoItem[] = [
   // --- Mês 7 (25 Nov – 24 Dez 2026 · Mês atual) ---
+  {
+    id: 'curada-m7-video-avo-carlos',
+    ficheiro: 'assets/aistudio/WhatsApp_Video_2026-12-24_at_09.10.18_15a435a9.mp4',
+    data: '2026-12-24',
+    mes: 7,
+    legenda: 'Momento especial com o avô Carlos Chume',
+    tipo: 'video',
+    remoteUrl: '/assets/aistudio/WhatsApp_Video_2026-12-24_at_09.10.18_15a435a9.mp4',
+    posterUrl: '/assets/edited/poster-v-avo-carlos.jpg',
+    criadoEm: 1766560020000,
+    origem: 'curada',
+  },
+  {
+    id: 'curada-m7-chocolate-esteira',
+    ficheiro: 'assets/edited/m7-chocolate-esteira.jpg',
+    data: '2026-12-24',
+    mes: 7,
+    legenda: 'Descoberta divertida na esteira',
+    tipo: 'image',
+    remoteUrl: '/assets/edited/m7-chocolate-esteira.jpg',
+    criadoEm: 1766560010000,
+    origem: 'curada',
+  },
   {
     id: 'curada-m7-praia-capa',
     ficheiro: 'assets/edited/m7-praia-papa-capa.jpg?v=2',
@@ -17,7 +40,6 @@ export const CURATED_PHOTOS: PhotoItem[] = [
     tipo: 'image',
     remoteUrl: '/assets/edited/m7-praia-papa-capa.jpg?v=2',
     criadoEm: 1766200000000,
-    favorita: true,
     origem: 'curada',
   },
   {
@@ -321,7 +343,19 @@ export const CURATED_PHOTOS: PhotoItem[] = [
     origem: 'curada',
   },
 
-  // --- Recém-nascida (25 Abr – 24 Mai 2026 · data real do ficheiro: 30/04/2026) ---
+  // --- Recém-nascida (25 Abr – 24 Mai 2026) ---
+  {
+    id: 'curada-rn-primeiro-dia-capa',
+    ficheiro: 'assets/edited/rn-primeiro-dia-capa.jpg',
+    data: '2026-04-25',
+    mes: 0,
+    legenda: 'Primeiro dia de vida · 25 de abril de 2026, às 13:20',
+    tipo: 'image',
+    remoteUrl: '/assets/edited/rn-primeiro-dia-capa.jpg',
+    criadoEm: 1745587200000,
+    favorita: true,
+    origem: 'curada',
+  },
   {
     id: 'curada-rn-sono-manta',
     ficheiro: 'assets/edited/rn-sono-manta.jpg?v=2',
@@ -348,6 +382,15 @@ export const CURATED_PHOTOS: PhotoItem[] = [
 
 export const CURATED_DIARY_NOTES: DiaryEntry[] = [
   {
+    id: 'curada-diario-avo-carlos',
+    titulo: 'Brincadeiras e carinho com o avô Carlos Chume',
+    data: '2026-12-24',
+    categoria: 'Momento especial',
+    conteudo:
+      'Na esteira, de pé ao lado do avô Carlos Chume, a Isis riu, segurou as suas mãos e mostrou toda a sua curiosidade e alegria em mais uma manhã doce em família.',
+    criadoEm: 1766560020000,
+  },
+  {
     id: 'curada-diario-praia',
     titulo: 'Primeiro fim de tarde à beira-mar',
     data: '2026-12-20',
@@ -371,7 +414,16 @@ export const CURATED_DIARY_NOTES: DiaryEntry[] = [
     data: '2026-04-30',
     categoria: 'Primeira vez',
     conteudo:
-      'Pequenina, tranquila e embrulhada na sua manta cor-de-rosa. Os primeiros registos deste primeiro ano de luz da Isis Eben Chume.',
+      'Pequenina, tranquila e embrulhada na sua manta cor-de-rosa. Os primeiros registos deste primeiro ano de luz da Isis Chume.',
     criadoEm: 1746000000000,
+  },
+  {
+    id: 'curada-diario-nascimento',
+    titulo: 'A chegada da Isis Chume',
+    data: '2026-04-25',
+    categoria: 'Primeira vez',
+    conteudo:
+      'No dia 25 de abril de 2026, às 13:20, no Hospital Provincial de Inhambane, chegou ao mundo a nossa Isis Chume, com 3000 gr e 50 cm. O primeiro sono tranquilo registado para sempre na capa deste álbum.',
+    criadoEm: 1745587200000,
   },
 ];

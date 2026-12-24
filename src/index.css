@@ -4,17 +4,17 @@
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  --color-paper: #fbeff3;
-  --color-paper-soft: #f5dce5;
-  --color-paper-deep: #efc9d8;
-  --color-line: #e2b9c8;
-  --color-line-strong: #cf9bb0;
-  --color-ink: #2f1723;
-  --color-ink-soft: #583546;
-  --color-ink-muted: #785265;
-  --color-rose-accent: #c03a6b;
-  --color-rose-hover: #a42c59;
-  --color-rose-tint: #f4c7d8;
+  --color-paper: #f9d5e2;
+  --color-paper-soft: #f2b7cd;
+  --color-paper-deep: #e796b5;
+  --color-line: #d982a4;
+  --color-line-strong: #c55d87;
+  --color-ink: #7d1142;
+  --color-ink-soft: #9e1c57;
+  --color-ink-muted: #b02867;
+  --color-rose-accent: #d6286e;
+  --color-rose-hover: #b31c5a;
+  --color-rose-tint: #f3a1c1;
   --color-sage: #2f6e57;
   --color-sage-soft: #dcefe6;
 }
@@ -39,6 +39,11 @@
   h1, h2, h3, .font-editorial {
     font-family: var(--font-serif);
     text-wrap: balance;
+    color: var(--color-ink);
+  }
+
+  h1 {
+    color: #b0185a;
   }
 
   button, a, input, textarea, select {
@@ -46,13 +51,13 @@
   }
 }
 
-/* Rich luminous rose-petal linen wash */
+/* Lush saturated rose-pink keepsake wash */
 .bg-keepsake {
   background-color: var(--color-paper);
   background-image:
-    radial-gradient(ellipse 75% 58% at 12% 0%, rgba(232, 152, 184, 0.45) 0%, transparent 65%),
-    radial-gradient(ellipse 68% 52% at 92% 8%, rgba(242, 178, 204, 0.5) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(236, 175, 198, 0.25) 0%, transparent 70%);
+    radial-gradient(ellipse 75% 60% at 10% 0%, rgba(235, 118, 165, 0.55) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 55% at 92% 8%, rgba(244, 140, 182, 0.58) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(226, 108, 156, 0.35) 0%, transparent 72%);
 }
 
 /* Ken Burns slideshow motion */
@@ -99,13 +104,13 @@
 
 /* Notebook ruled lines for Diário de Bordo */
 .diary-sheet {
-  background-color: #fffcfd;
+  background-color: #fff0f6;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent,
     transparent 31px,
-    rgba(233, 215, 221, 0.48) 31px,
-    rgba(233, 215, 221, 0.48) 32px
+    rgba(214, 40, 110, 0.2) 31px,
+    rgba(214, 40, 110, 0.2) 32px
   );
   background-position: 0 12px;
 }

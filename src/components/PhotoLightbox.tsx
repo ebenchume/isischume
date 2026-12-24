@@ -94,7 +94,7 @@ export function PhotoLightbox({
           ) : (
             <img
               src={src}
-              alt={photo.legenda || 'Fotografia de Isis Eben Chume'}
+              alt={photo.legenda || 'Fotografia de Isis Chume'}
               referrerPolicy="no-referrer"
               className="max-h-[62dvh] max-w-full object-contain"
             />
