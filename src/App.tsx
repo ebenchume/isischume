@@ -5,6 +5,7 @@ import { CapulanaSpotlight } from './components/CapulanaSpotlight';
 import { DiaryChapter } from './components/DiaryChapter';
 import { FamilyMessages } from './components/FamilyMessages';
 import { HeroSection } from './components/HeroSection';
+import { HolidayGreetingBanner } from './components/HolidayGreetingBanner';
 import { MonthsGallery } from './components/MonthsGallery';
 import { PhotoLightbox } from './components/PhotoLightbox';
 import { RemindersModal } from './components/RemindersModal';
@@ -444,6 +445,8 @@ export default function App() {
       )}
 
       <main>
+        <HolidayGreetingBanner childName={birthDetails.nomeCompleto || 'Isis Chume'} />
+
         <HeroSection
           birthDetails={birthDetails}
           featuredPhoto={featuredPhoto}
