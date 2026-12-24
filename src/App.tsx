@@ -11,6 +11,7 @@ import { PhotoLightbox } from './components/PhotoLightbox';
 import { RemindersModal } from './components/RemindersModal';
 import { SlideshowModal } from './components/SlideshowModal';
 import { TopNav } from './components/TopNav';
+import { VisitCounter } from './components/VisitCounter';
 import {
   buildBackupJson,
   DEFAULT_BIRTH_DETAILS,
@@ -515,7 +516,11 @@ export default function App() {
               © {new Date().getFullYear()} echpro, ei · Todos os direitos reservados
             </p>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <VisitCounter />
+            <span aria-hidden="true" className="hidden text-[var(--color-line-strong)] sm:inline">
+              |
+            </span>
             <button
               type="button"
               onClick={() => setRemindersOpen(true)}
