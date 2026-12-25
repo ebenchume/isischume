@@ -7,7 +7,42 @@ import type { DiaryEntry, PhotoItem } from '../types/album';
  * (editable anytime inside the Admin panel).
  */
 export const CURATED_PHOTOS: PhotoItem[] = [
-  // --- Mês 7 (25 Nov – 24 Dez 2026 · Mês atual) ---
+  // --- Mês 8 (25 Dez 2026 – 24 Jan 2027 · 8 meses de vida!) ---
+  {
+    id: 'curada-m8-diptico',
+    ficheiro: 'assets/edited/m8-8meses-diptico.jpg',
+    data: '2026-12-25',
+    mes: 8,
+    legenda: 'Díptico especial dos 8 meses de vida · 25 de dezembro de 2026',
+    tipo: 'image',
+    remoteUrl: '/assets/edited/m8-8meses-diptico.jpg',
+    criadoEm: 1766678430000,
+    origem: 'curada',
+  },
+  {
+    id: 'curada-m8-vestido-rosa',
+    ficheiro: 'assets/edited/m8-8meses-vestido-rosa.jpg',
+    data: '2026-12-25',
+    mes: 8,
+    legenda: "8 meses de vida! Vestido rosa «Mom's Mini», ganchinhos coloridos e o patinho amarelo",
+    tipo: 'image',
+    remoteUrl: '/assets/edited/m8-8meses-vestido-rosa.jpg',
+    criadoEm: 1766678420000,
+    origem: 'curada',
+  },
+  {
+    id: 'curada-m8-descoberta',
+    ficheiro: 'assets/edited/m8-8meses-descoberta.jpg',
+    data: '2026-12-25',
+    mes: 8,
+    legenda: '8 meses de vida · Olhar atento e firmeza nas primeiras descobertas sobre a esteira azul',
+    tipo: 'image',
+    remoteUrl: '/assets/edited/m8-8meses-descoberta.jpg',
+    criadoEm: 1766678410000,
+    origem: 'curada',
+  },
+
+  // --- Mês 7 (25 Nov – 24 Dez 2026) ---
   {
     id: 'curada-m7-video-avo-carlos',
     ficheiro: 'assets/aistudio/WhatsApp_Video_2026-12-24_at_09.10.18_15a435a9.mp4',
@@ -381,6 +416,15 @@ export const CURATED_PHOTOS: PhotoItem[] = [
 ];
 
 export const CURATED_DIARY_NOTES: DiaryEntry[] = [
+  {
+    id: 'curada-diario-8meses',
+    titulo: 'Oito meses de vida em pleno dia de Natal',
+    data: '2026-12-25',
+    categoria: 'Primeira vez',
+    conteudo:
+      'No dia 25 de dezembro de 2026, enquanto o mundo celebrava o Natal, a nossa Isis Chume completou 8 meses de vida. Vestida de rosa com «Mom’s Mini», ganchinhos brilhantes no cabelo e o seu patinho amarelo por perto, sentou-se com toda a firmeza e apoiou as mãozinhas no tapete azul, cheia de saúde, curiosidade e alegria.',
+    criadoEm: 1766678430000,
+  },
   {
     id: 'curada-diario-avo-carlos',
     titulo: 'Brincadeiras e carinho com o avô Carlos Chume',

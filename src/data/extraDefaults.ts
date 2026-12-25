@@ -61,6 +61,14 @@ export const DEFAULT_MILESTONES: MilestoneItem[] = [
     concluido: true,
   },
   {
+    id: 'marco-8meses',
+    titulo: 'Oito meses de vida',
+    descricao: 'Celebrados em pleno dia de Natal, sentada firme de vestido rosa «Mom’s Mini».',
+    data: '2026-12-25',
+    fotoId: 'curada-m8-vestido-rosa',
+    concluido: true,
+  },
+  {
     id: 'marco-dentinho',
     titulo: 'Primeiro dentinho',
     descricao: 'Registe a data e uma foto do primeiro sorriso com dentinho.',

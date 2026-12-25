@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminModal } from './components/AdminModal';
 import { CapulanaSpotlight } from './components/CapulanaSpotlight';
 import { DiaryChapter } from './components/DiaryChapter';
+import { EightMonthsSpotlight } from './components/EightMonthsSpotlight';
 import { FamilyLockGate } from './components/FamilyLockGate';
 import { FamilyMessages } from './components/FamilyMessages';
 import { GrowthAndMilestones } from './components/GrowthAndMilestones';
@@ -799,6 +800,18 @@ export default function App() {
           onOpenAddPhotos={() => handleOpenAddPhotos(currentMonthIdx)}
           onOpenReminders={() => setRemindersOpen(true)}
           onJumpToMessages={() => handleNavigate('mensagens')}
+        />
+
+        <EightMonthsSpotlight
+          photos={photos}
+          onOpenLightbox={(id) => {
+            setSelectedMonth(null);
+            setLightboxId(id);
+          }}
+          onExploreMonth={(monthIdx) => {
+            setSelectedMonth(monthIdx);
+            handleNavigate('meses');
+          }}
         />
 
         <CapulanaSpotlight
