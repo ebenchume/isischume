@@ -7,6 +7,54 @@ import type { DiaryEntry, PhotoItem } from '../types/album';
  * (editable anytime inside the Admin panel).
  */
 export const CURATED_PHOTOS: PhotoItem[] = [
+  // --- Mês 8 (27 Dez 2026 · Brincadeiras em casa e praia da Missão Chambone) ---
+  {
+    id: 'curada-m8-27dez-video-cama',
+    ficheiro: 'assets/aistudio/WhatsApp_Video_2026-12-27_at_09.50.28_dc2f0145.mp4',
+    data: '2026-12-27',
+    mes: 8,
+    legenda: 'Brincadeiras animadas na cama antes do passeio à praia da Missão Chambone',
+    tipo: 'video',
+    remoteUrl: '/assets/aistudio/WhatsApp_Video_2026-12-27_at_09.50.28_dc2f0145.mp4',
+    posterUrl: '/assets/edited/poster-v-cama-27dez.jpg',
+    criadoEm: 1766851240000,
+    origem: 'curada',
+  },
+  {
+    id: 'curada-m8-27dez-video-porta',
+    ficheiro: 'assets/aistudio/WhatsApp_Video_2026-12-27_at_09.50.15_46727958.mp4',
+    data: '2026-12-27',
+    mes: 8,
+    legenda: 'Explorando junto à porta de casa antes da ida à praia',
+    tipo: 'video',
+    remoteUrl: '/assets/aistudio/WhatsApp_Video_2026-12-27_at_09.50.15_46727958.mp4',
+    posterUrl: '/assets/edited/poster-v-porta-27dez.jpg',
+    criadoEm: 1766851230000,
+    origem: 'curada',
+  },
+  {
+    id: 'curada-m8-27dez-biquinho',
+    ficheiro: 'assets/edited/m8-27dez-biquinho.jpg',
+    data: '2026-12-27',
+    mes: 8,
+    legenda: 'Biquinho doce nas brincadeiras da manhã · 27 de dezembro de 2026',
+    tipo: 'image',
+    remoteUrl: '/assets/edited/m8-27dez-biquinho.jpg',
+    criadoEm: 1766851220000,
+    origem: 'curada',
+  },
+  {
+    id: 'curada-m8-27dez-olhar',
+    ficheiro: 'assets/edited/m8-27dez-olhar.jpg',
+    data: '2026-12-27',
+    mes: 8,
+    legenda: 'Olhar curioso e meigo antes de adormecer no colo na praia da Missão Chambone',
+    tipo: 'image',
+    remoteUrl: '/assets/edited/m8-27dez-olhar.jpg',
+    criadoEm: 1766851210000,
+    origem: 'curada',
+  },
+
   // --- Mês 8 (25 Dez 2026 – 24 Jan 2027 · 8 meses de vida!) ---
   {
     id: 'curada-m8-diptico',
@@ -416,6 +464,15 @@ export const CURATED_PHOTOS: PhotoItem[] = [
 ];
 
 export const CURATED_DIARY_NOTES: DiaryEntry[] = [
+  {
+    id: 'curada-diario-27dez-praia',
+    titulo: 'Brincadeiras em casa e soneca no colo na praia da Missão Chambone',
+    data: '2026-12-27',
+    categoria: 'Momento especial',
+    conteudo:
+      'Depois de muitas brincadeiras em casa — explorando perto da porta e rindo na cama — fui com a Isis à praia perto de casa, na zona da Missão Chambone. Com a calma do passeio, ela adormeceu tranquila no meu colo. Voltámos para casa devagarinho e deixei-a na cama a dormir em paz.',
+    criadoEm: 1766851240000,
+  },
   {
     id: 'curada-diario-8meses',
     titulo: 'Oito meses de vida em pleno dia de Natal',
