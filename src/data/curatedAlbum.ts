@@ -230,13 +230,14 @@ export const CURATED_PHOTOS: PhotoItem[] = [
   },
   {
     id: 'curada-m7-capulana-olhar',
-    ficheiro: 'assets/edited/m7-capulana-olhar.jpg',
+    ficheiro: 'assets/edited/isis-capa-oficial.jpg',
     data: '2026-12-07',
     mes: 7,
-    legenda: 'Olhar curioso e meio sorriso com um fio de esteira',
+    legenda: 'Capa oficial · Olhar curioso e meio sorriso na capulana',
     tipo: 'image',
-    remoteUrl: '/assets/edited/m7-capulana-olhar.jpg',
+    remoteUrl: '/assets/edited/isis-capa-oficial.jpg',
     criadoEm: 1765120040000,
+    favorita: true,
     origem: 'curada',
   },
   {
@@ -628,7 +629,6 @@ export const CURATED_PHOTOS: PhotoItem[] = [
     tipo: 'image',
     remoteUrl: '/assets/edited/rn-primeiro-dia-capa.jpg',
     criadoEm: 1745587200000,
-    favorita: true,
     origem: 'curada',
   },
   {

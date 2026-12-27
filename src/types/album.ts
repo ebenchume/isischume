@@ -1,4 +1,4 @@
-export type NavSection = 'inicio' | 'meses' | 'mensagens' | 'diario';
+export type NavSection = 'inicio' | 'meses' | 'jornada' | 'mensagens' | 'diario';
 
 export type MediaKind = 'image' | 'video';
 

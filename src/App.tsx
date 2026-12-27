@@ -1,4 +1,4 @@
-import { Bell, X } from 'lucide-react';
+import { Bell, ChevronUp, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AdminModal } from './components/AdminModal';
 import { CapulanaSpotlight } from './components/CapulanaSpotlight';
@@ -132,6 +132,7 @@ export default function App() {
   const [slideshowPhotos, setSlideshowPhotos] = useState<PhotoItem[] | null>(null);
 
   const [toasts, setToasts] = useState<ToastNotice[]>([]);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   const pushToast = useCallback((texto: string, tipo: ToastNotice['tipo'] = 'info') => {
     const id = createId('toast');
@@ -248,10 +249,11 @@ export default function App() {
     })();
   }, []);
 
-  // Track active nav section on scroll
+  // Track active nav section and back-to-top button visibility on scroll
   useEffect(() => {
-    const sectionIds: NavSection[] = ['inicio', 'meses', 'mensagens', 'diario'];
+    const sectionIds: NavSection[] = ['inicio', 'meses', 'jornada', 'mensagens', 'diario'];
     function handleScroll() {
+      setShowBackToTop(window.scrollY > 560);
       const scrollPos = window.scrollY + 140;
       for (let i = sectionIds.length - 1; i >= 0; i -= 1) {
         const el = document.getElementById(sectionIds[i]);
@@ -800,6 +802,10 @@ export default function App() {
           onOpenAddPhotos={() => handleOpenAddPhotos(currentMonthIdx)}
           onOpenReminders={() => setRemindersOpen(true)}
           onJumpToMessages={() => handleNavigate('mensagens')}
+          onOpenCoverLightbox={(id) => {
+            setSelectedMonth(null);
+            setLightboxId(id);
+          }}
         />
 
         <EightMonthsSpotlight
@@ -916,6 +922,18 @@ export default function App() {
       </footer>
 
       <OfflineIndicator />
+
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Voltar ao topo"
+          title="Voltar ao topo"
+          className="animate-soft-in fixed right-4 bottom-20 z-30 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-line-strong)] bg-[#fff5f9]/95 text-[var(--color-rose-accent)] shadow-md backdrop-blur-sm transition hover:bg-[var(--color-rose-accent)] hover:text-white md:right-6 md:bottom-6"
+        >
+          <ChevronUp className="h-5 w-5" />
+        </button>
+      )}
 
       {/* Modals */}
       {adminModalOpen && (

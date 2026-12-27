@@ -59,14 +59,14 @@ export function EightMonthsSpotlight({
         {/* Editorial celebration header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <div className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.14em] text-[#b0185a] uppercase">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#b0185a] md:text-sm">
               <Cake className="h-4 w-4 shrink-0" />
               <span>25 de dezembro de 2026 · Mesversário de Natal</span>
             </div>
 
             <h2
               id="oito-meses-title"
-              className="font-editorial mt-3 text-4xl font-semibold tracking-tight text-[#b0185a] sm:text-5xl md:text-[3.1rem] md:leading-[1.04]"
+              className="font-editorial mt-2.5 text-4xl font-semibold tracking-tight text-[#b0185a] sm:text-5xl md:text-[3.1rem] md:leading-[1.04]"
             >
               8 meses de vida da Isis
             </h2>
@@ -82,7 +82,7 @@ export function EightMonthsSpotlight({
               <button
                 type="button"
                 onClick={() => onOpenLightbox(diptych.id)}
-                className="min-h-[44px] cursor-pointer rounded-full border border-[var(--color-line-strong)] bg-white/90 px-5 text-sm font-medium text-[var(--color-ink)] transition hover:border-[var(--color-rose-accent)] hover:text-[var(--color-rose-accent)]"
+                className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-lg border border-[var(--color-line-strong)] bg-white/90 px-5 text-sm font-medium text-[var(--color-ink)] transition hover:border-[var(--color-rose-accent)] hover:text-[var(--color-rose-accent)]"
               >
                 Abrir díptico
               </button>
@@ -90,7 +90,7 @@ export function EightMonthsSpotlight({
             <button
               type="button"
               onClick={() => onExploreMonth(8)}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[var(--color-rose-accent)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--color-rose-hover)]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-rose-accent)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--color-rose-hover)]"
             >
               <span>Ver capítulo do 8.º mês</span>
               <ArrowRight className="h-4 w-4" />
@@ -138,7 +138,7 @@ export function EightMonthsSpotlight({
         )}
 
         {/* Quiet color echo matching the dress, mat and yellow duck */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-line)]/80 pt-5 text-[11px] tracking-[0.12em] text-[var(--color-ink-muted)] uppercase">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-line)]/80 pt-5 text-xs text-[var(--color-ink-muted)]">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1.5" aria-hidden="true">
               <span className="h-2.5 w-2.5 rounded-full bg-[#f8a8c8]" />
@@ -153,7 +153,7 @@ export function EightMonthsSpotlight({
             <button
               type="button"
               onClick={() => onOpenLightbox(diptych.id)}
-              className="cursor-pointer font-semibold tracking-[0.1em] text-[var(--color-rose-accent)] transition hover:underline"
+              className="cursor-pointer font-semibold text-[var(--color-rose-accent)] transition hover:underline"
             >
               Ver postal duplo em ecrã inteiro →
             </button>

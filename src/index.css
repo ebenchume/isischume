@@ -115,13 +115,39 @@
   background-position: 0 12px;
 }
 
+/* Subtle editorial ribbon marquee */
+@keyframes keepsakeMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.keepsake-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: keepsakeMarquee 36s linear infinite;
+}
+
+.keepsake-marquee:hover .keepsake-marquee-track {
+  animation-play-state: paused;
+}
+
+::selection {
+  background-color: #d6286e;
+  color: #ffffff;
+}
+
 /* Accessibility: respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .slideshow-ken-burns,
-  .animate-soft-in {
+  .animate-soft-in,
+  .keepsake-marquee-track {
     animation: none !important;
   }
 }

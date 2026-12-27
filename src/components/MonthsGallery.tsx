@@ -1,4 +1,4 @@
-import { Heart, ImagePlus, MessageCircle, Play, Search, Star, Video, X } from 'lucide-react';
+import { Grid2x2, Heart, ImagePlus, LayoutGrid, MessageCircle, Play, Search, Star, Video, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { MonthMeta, PhotoEngagement, PhotoItem } from '../types/album';
 import { calcularIdade, formatarDataCurta, getFirstYearMonths, getTodayIso } from '../utils/dates';
@@ -33,6 +33,8 @@ export function MonthsGallery({
   const currentAge = calcularIdade(getTodayIso());
   const currentMonthIdx = Math.max(-1, Math.min(12, currentAge.meses));
   const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'capitulos' | 'linha'>('capitulos');
+  const [mediaFilter, setMediaFilter] = useState<'tudo' | 'image' | 'video'>('tudo');
 
   const photosByMonth = useMemo(() => {
     const map = new Map<number, PhotoItem[]>();
@@ -54,12 +56,30 @@ export function MonthsGallery({
     [months, currentMonthIdx, photosByMonth]
   );
 
-  const activePhotos = useMemo(() => {
-    let base = photos;
+  const scopedPhotos = useMemo(() => {
     if (selectedMonth === -99) {
-      base = photos.filter((p) => favoriteIds.includes(p.id));
-    } else if (selectedMonth !== null) {
-      base = photosByMonth.get(selectedMonth) ?? [];
+      return photos.filter((p) => favoriteIds.includes(p.id));
+    }
+    if (selectedMonth !== null) {
+      return photosByMonth.get(selectedMonth) ?? [];
+    }
+    return photos;
+  }, [photos, photosByMonth, selectedMonth, favoriteIds]);
+
+  const mediaCounts = useMemo(() => {
+    let images = 0;
+    let videos = 0;
+    for (const p of scopedPhotos) {
+      if (p.tipo === 'video') videos += 1;
+      else images += 1;
+    }
+    return { total: scopedPhotos.length, images, videos };
+  }, [scopedPhotos]);
+
+  const activePhotos = useMemo(() => {
+    let base = scopedPhotos;
+    if (mediaFilter !== 'tudo') {
+      base = base.filter((p) => p.tipo === mediaFilter);
     }
     const q = searchQuery.trim().toLowerCase();
     if (!q) return base;
@@ -69,7 +89,7 @@ export function MonthsGallery({
         p.data.includes(q) ||
         formatarDataCurta(p.data).includes(q)
     );
-  }, [photos, photosByMonth, selectedMonth, favoriteIds, searchQuery]);
+  }, [scopedPhotos, mediaFilter, searchQuery]);
 
   const selectedMeta =
     selectedMonth !== null && selectedMonth !== -99
@@ -116,9 +136,9 @@ export function MonthsGallery({
         </div>
       </div>
 
-      {/* Search + Horizontal Filter Bar */}
-      <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="relative w-full md:max-w-xs">
+      {/* Search + Media Type Filter + View Mode Toggle */}
+      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative w-full lg:max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--color-ink-muted)]" />
           <input
             type="search"
@@ -139,22 +159,86 @@ export function MonthsGallery({
           )}
         </div>
 
-        {isAdmin && missingEarlyMonths.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-ink-soft)]">
-            <span>Capítulos em falta:</span>
-            {missingEarlyMonths.map((m) => (
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Media type segmented filter */}
+          <div
+            role="group"
+            aria-label="Filtrar por tipo de registo"
+            className="inline-flex items-center gap-0.5 rounded-lg bg-[var(--color-paper-soft)] p-1"
+          >
+            {(
+              [
+                { id: 'tudo', label: `Tudo (${mediaCounts.total})` },
+                { id: 'image', label: `Fotos (${mediaCounts.images})` },
+                { id: 'video', label: `Vídeos (${mediaCounts.videos})` },
+              ] as const
+            ).map((opt) => (
               <button
-                key={m.index}
+                key={opt.id}
                 type="button"
-                onClick={() => onOpenAddPhotosForMonth(m.index)}
-                className="cursor-pointer font-semibold text-[var(--color-rose-accent)] underline underline-offset-2 hover:text-[var(--color-rose-hover)]"
+                onClick={() => setMediaFilter(opt.id)}
+                className={`min-h-[32px] cursor-pointer whitespace-nowrap rounded-md px-3 text-xs font-medium transition-colors tabular-nums ${
+                  mediaFilter === opt.id
+                    ? 'bg-white text-[var(--color-ink)] shadow-sm'
+                    : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
+                }`}
               >
-                + {m.titulo}
+                {opt.label}
               </button>
             ))}
           </div>
-        )}
+
+          {/* Chapters vs Timeline view toggle (shown on All Months) */}
+          {selectedMonth === null && (
+            <div
+              role="group"
+              aria-label="Modo de visualização"
+              className="inline-flex items-center gap-0.5 rounded-lg bg-[var(--color-paper-soft)] p-1"
+            >
+              <button
+                type="button"
+                onClick={() => setViewMode('capitulos')}
+                className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium transition-colors ${
+                  viewMode === 'capitulos'
+                    ? 'bg-white text-[var(--color-ink)] shadow-sm'
+                    : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Capítulos
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('linha')}
+                className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium transition-colors ${
+                  viewMode === 'linha'
+                    ? 'bg-white text-[var(--color-ink)] shadow-sm'
+                    : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]'
+                }`}
+              >
+                <Grid2x2 className="h-3.5 w-3.5" />
+                Mosaico
+              </button>
+            </div>
+          )}
+        </div>
       </div>
+
+      {isAdmin && missingEarlyMonths.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--color-ink-soft)]">
+          <span>Capítulos em falta:</span>
+          {missingEarlyMonths.map((m) => (
+            <button
+              key={m.index}
+              type="button"
+              onClick={() => onOpenAddPhotosForMonth(m.index)}
+              className="cursor-pointer font-semibold text-[var(--color-rose-accent)] underline underline-offset-2 hover:text-[var(--color-rose-hover)]"
+            >
+              + {m.titulo}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-2" role="tablist" aria-label="Filtrar por mês">
         <button
@@ -212,8 +296,8 @@ export function MonthsGallery({
         })}
       </div>
 
-      {/* Month Spaces Grid (when viewing all months) */}
-      {selectedMonth === null && (
+      {/* Month Spaces Grid (when viewing all months in Capítulos mode) */}
+      {selectedMonth === null && viewMode === 'capitulos' && !searchQuery.trim() && mediaFilter === 'tudo' && (
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {months.map((m, idx) => {
             const list = photosByMonth.get(m.index) ?? [];

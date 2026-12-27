@@ -13,6 +13,7 @@ interface TopNavProps {
 const NAV_ITEMS: { id: NavSection; label: string }[] = [
   { id: 'inicio', label: 'Início' },
   { id: 'meses', label: 'Meses' },
+  { id: 'jornada', label: 'Jornada' },
   { id: 'mensagens', label: 'Mensagens' },
   { id: 'diario', label: 'Diário' },
 ];

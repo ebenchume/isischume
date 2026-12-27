@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { PhotoItem } from '../types/album';
 import { BotanicalOrnament } from './BotanicalOrnament';
 
@@ -64,14 +64,13 @@ export function CapulanaSpotlight({
         {/* Editorial header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.14em] text-[var(--color-rose-accent)] uppercase">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <div className="flex items-center gap-2 text-xs font-medium text-[var(--color-rose-accent)] md:text-sm">
               <span>Ensaio especial · 7 de dezembro de 2026</span>
             </div>
 
             <h2
               id="capulana-title"
-              className="font-editorial mt-3 text-3xl font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl md:text-[2.65rem] md:leading-[1.08]"
+              className="font-editorial mt-2.5 text-3xl font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl md:text-[2.65rem] md:leading-[1.08]"
             >
               Raízes &amp; alegria na capulana
             </h2>
@@ -87,7 +86,7 @@ export function CapulanaSpotlight({
               <button
                 type="button"
                 onClick={() => onOpenLightbox(triptych.id)}
-                className="min-h-[44px] cursor-pointer rounded-full border border-[var(--color-line-strong)] bg-white/85 px-5 text-sm font-medium text-[var(--color-ink)] transition hover:border-[var(--color-rose-accent)] hover:text-[var(--color-rose-accent)]"
+                className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-lg border border-[var(--color-line-strong)] bg-white/90 px-5 text-sm font-medium text-[var(--color-ink)] transition hover:border-[var(--color-rose-accent)] hover:text-[var(--color-rose-accent)]"
               >
                 Abrir tríptico
               </button>
@@ -95,7 +94,7 @@ export function CapulanaSpotlight({
             <button
               type="button"
               onClick={() => onExploreMonth(7)}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[var(--color-rose-accent)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--color-rose-hover)]"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--color-rose-accent)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--color-rose-hover)]"
             >
               <span>Ver série no Mês 7</span>
               <ArrowRight className="h-4 w-4" />
@@ -143,7 +142,7 @@ export function CapulanaSpotlight({
         )}
 
         {/* Quiet woven textile color echo */}
-        <div className="mt-8 flex items-center justify-center gap-3 text-[11px] tracking-[0.12em] text-[var(--color-ink-muted)] uppercase md:justify-start">
+        <div className="mt-8 flex items-center justify-center gap-3 text-xs text-[var(--color-ink-muted)] md:justify-start">
           <span className="flex items-center gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-[#e0a21c]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#1e3a6e]" />
