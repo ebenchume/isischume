@@ -373,9 +373,15 @@ async function startServer() {
     const body = req.body as Record<string, unknown>;
     const id = cleanStr(body.id, 80);
     const pesoGr = Number(body.pesoGr);
-    const alturaCm = Number(body.alturaCm);
-    if (!id || !Number.isFinite(pesoGr) || !Number.isFinite(alturaCm) || pesoGr <= 0 || alturaCm <= 0) {
-      res.status(400).json({ error: 'Informe peso (gr) e comprimento (cm) válidos.' });
+    const hasAltura =
+      body.alturaCm !== null && body.alturaCm !== undefined && body.alturaCm !== '';
+    const alturaCm = hasAltura ? Number(body.alturaCm) : null;
+    if (!id || !Number.isFinite(pesoGr) || pesoGr <= 0) {
+      res.status(400).json({ error: 'Informe um peso (gr) válido.' });
+      return;
+    }
+    if (alturaCm !== null && (!Number.isFinite(alturaCm) || alturaCm <= 0)) {
+      res.status(400).json({ error: 'Informe um comprimento (cm) válido.' });
       return;
     }
     const item = {
@@ -383,7 +389,7 @@ async function startServer() {
       data: cleanStr(body.data, 20) || getTodayKey(),
       mes: typeof body.mes === 'number' ? body.mes : 0,
       pesoGr: Math.round(pesoGr),
-      alturaCm: Math.round(alturaCm * 10) / 10,
+      alturaCm: alturaCm !== null ? Math.round(alturaCm * 10) / 10 : null,
       perimetroCm:
         body.perimetroCm !== null && body.perimetroCm !== undefined && body.perimetroCm !== ''
           ? Math.round(Number(body.perimetroCm) * 10) / 10

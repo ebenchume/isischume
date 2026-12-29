@@ -7,6 +7,19 @@ import type { DiaryEntry, PhotoItem } from '../types/album';
  * (editable anytime inside the Admin panel).
  */
 export const CURATED_PHOTOS: PhotoItem[] = [
+  // --- Mês 8 (29 Dez 2026 · Depois da pesagem no hospital: 7 kg e saudável!) ---
+  {
+    id: 'curada-m8-29dez-peso-7kg',
+    ficheiro: 'assets/aistudio/image_dca82b99_32c1486d.jpg',
+    data: '2026-12-29',
+    mes: 8,
+    legenda: 'Depois da pesagem no hospital · 7 kg e cheia de saúde (29 de dezembro de 2026)',
+    tipo: 'image',
+    remoteUrl: '/assets/aistudio/image_dca82b99_32c1486d.jpg',
+    criadoEm: 1767024100000,
+    origem: 'curada',
+  },
+
   // --- Mês 8 (27 Dez 2026 · Regresso da praia da Missão Chambone & brincadeiras em casa) ---
   {
     id: 'curada-m8-27dez-video-pos-praia',
@@ -229,15 +242,26 @@ export const CURATED_PHOTOS: PhotoItem[] = [
     origem: 'curada',
   },
   {
-    id: 'curada-m7-capulana-olhar',
-    ficheiro: 'assets/edited/isis-capa-oficial.jpg',
+    id: 'curada-capa-oficial',
+    ficheiro: 'assets/aistudio/image_5314f132_b025b502.jpg',
     data: '2026-12-07',
     mes: 7,
-    legenda: 'Capa oficial · Olhar curioso e meio sorriso na capulana',
+    legenda: 'Capa oficial do álbum · Retrato de estúdio na capulana',
     tipo: 'image',
-    remoteUrl: '/assets/edited/isis-capa-oficial.jpg',
-    criadoEm: 1765120040000,
+    remoteUrl: '/assets/aistudio/image_5314f132_b025b502.jpg',
+    criadoEm: 1765120070000,
     favorita: true,
+    origem: 'curada',
+  },
+  {
+    id: 'curada-m7-capulana-olhar',
+    ficheiro: 'assets/edited/m7-capulana-olhar.jpg',
+    data: '2026-12-07',
+    mes: 7,
+    legenda: 'Olhar curioso e meio sorriso com um fio de esteira',
+    tipo: 'image',
+    remoteUrl: '/assets/edited/m7-capulana-olhar.jpg',
+    criadoEm: 1765120040000,
     origem: 'curada',
   },
   {
@@ -656,6 +680,16 @@ export const CURATED_PHOTOS: PhotoItem[] = [
 ];
 
 export const CURATED_DIARY_NOTES: DiaryEntry[] = [
+  {
+    id: 'curada-diario-29dez-peso',
+    titulo: 'Pesagem com a mamã: 7 kg e saudável',
+    data: '2026-12-29',
+    categoria: 'Saúde e crescimento',
+    pesoKg: '7',
+    conteudo:
+      'Hoje a Isis Chume foi ao peso com a mamã. Está com 7 kg (7000 gr) e cheia de saúde — mais um registo especial no acompanhamento do seu crescimento desde os 3000 gr ao nascer.',
+    criadoEm: 1767024000000,
+  },
   {
     id: 'curada-diario-27dez-praia',
     titulo: 'Brincadeiras em casa e soneca no colo na praia da Missão Chambone',

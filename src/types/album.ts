@@ -104,7 +104,7 @@ export interface GrowthRecord {
   data: string; // ISO YYYY-MM-DD
   mes: number; // 0..12
   pesoGr: number;
-  alturaCm: number;
+  alturaCm?: number | null;
   perimetroCm?: number | null;
   nota?: string;
 }

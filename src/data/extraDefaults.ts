@@ -6,6 +6,14 @@ import type { GrowthRecord, MilestoneItem, VaccineItem } from '../types/album';
  */
 export const DEFAULT_GROWTH_RECORDS: GrowthRecord[] = [
   {
+    id: 'crescimento-2026-12-29',
+    data: '2026-12-29',
+    mes: 8,
+    pesoGr: 7000,
+    alturaCm: null,
+    nota: 'Foi ao peso com a mamã · 7 kg e saudável',
+  },
+  {
     id: 'crescimento-nascimento',
     data: '2026-04-25',
     mes: 0,
@@ -66,6 +74,14 @@ export const DEFAULT_MILESTONES: MilestoneItem[] = [
     descricao: 'Celebrados em pleno dia de Natal, sentada firme de vestido rosa «Mom’s Mini».',
     data: '2026-12-25',
     fotoId: 'curada-m8-vestido-rosa',
+    concluido: true,
+  },
+  {
+    id: 'marco-peso-7kg',
+    titulo: 'Pesagem dos 7 kg',
+    descricao: 'Foi ao peso no hospital com a mamã: 7 kg e cheia de saúde.',
+    data: '2026-12-29',
+    fotoId: 'curada-m8-29dez-peso-7kg',
     concluido: true,
   },
   {

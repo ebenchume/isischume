@@ -158,15 +158,17 @@ export function GrowthAndMilestones({
   async function handleSubmitGrowth(e: React.FormEvent) {
     e.preventDefault();
     const w = Number(pesoGr);
-    const h = Number(alturaCm);
-    if (!Number.isFinite(w) || w <= 0 || !Number.isFinite(h) || h <= 0) return;
+    const hasHeight = alturaCm.trim() !== '';
+    const h = hasHeight ? Number(alturaCm) : null;
+    if (!Number.isFinite(w) || w <= 0) return;
+    if (h !== null && (!Number.isFinite(h) || h <= 0)) return;
     const age = calcularIdade(data);
     await onSaveGrowth({
       id: createId('cresc'),
       data,
       mes: Math.max(0, Math.min(12, age.meses)),
       pesoGr: Math.round(w),
-      alturaCm: Math.round(h * 10) / 10,
+      alturaCm: h !== null ? Math.round(h * 10) / 10 : null,
       perimetroCm: perimetroCm ? Math.round(Number(perimetroCm) * 10) / 10 : null,
       nota: nota.trim(),
     });
@@ -230,8 +232,17 @@ export function GrowthAndMilestones({
               </h3>
               {latest && (
                 <p className="text-xs text-[var(--color-ink-muted)] tabular-nums">
-                  Último registo: <strong className="text-[var(--color-ink)]">{latest.pesoGr} gr</strong> ·{' '}
-                  <strong className="text-[var(--color-ink)]">{latest.alturaCm} cm</strong> ({formatarDataCurta(latest.data)})
+                  Último registo:{' '}
+                  <strong className="text-[var(--color-ink)]">
+                    {(latest.pesoGr / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 2 })} kg
+                  </strong>
+                  {latest.alturaCm ? (
+                    <>
+                      {' · '}
+                      <strong className="text-[var(--color-ink)]">{latest.alturaCm} cm</strong>
+                    </>
+                  ) : null}{' '}
+                  ({formatarDataCurta(latest.data)})
                 </p>
               )}
             </div>
@@ -250,7 +261,8 @@ export function GrowthAndMilestones({
                 >
                   <div>
                     <p className="font-semibold text-[var(--color-ink)] tabular-nums">
-                      {rec.pesoGr} gr · {rec.alturaCm} cm
+                      {(rec.pesoGr / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 2 })} kg ({rec.pesoGr} gr)
+                      {rec.alturaCm ? ` · ${rec.alturaCm} cm` : ''}
                       {rec.perimetroCm ? ` · PC ${rec.perimetroCm} cm` : ''}
                     </p>
                     <p className="text-[var(--color-ink-muted)] tabular-nums">
@@ -311,8 +323,7 @@ export function GrowthAndMilestones({
                 max="120"
                 value={alturaCm}
                 onChange={(e) => setAlturaCm(e.target.value)}
-                placeholder="Ex.: 68"
-                required
+                placeholder="Opcional (cm)"
                 className="mt-1 min-h-[42px] w-full rounded-lg border border-[var(--color-line-strong)] bg-white px-3 text-sm tabular-nums"
               />
             </div>

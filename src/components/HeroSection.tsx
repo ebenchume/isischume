@@ -44,7 +44,8 @@ export function HeroSection({
   const totalChapters = 13;
   const fillPercent = Math.min(100, Math.round((filledMonthsCount / totalChapters) * 100));
 
-  const isCapulanaCover = featuredPhoto?.id === 'curada-m7-capulana-olhar';
+  const isCapulanaCover =
+    featuredPhoto?.id === 'curada-capa-oficial' || featuredPhoto?.id === 'curada-m7-capulana-olhar';
   const coverObjectPos = isCapulanaCover
     ? 'object-[50%_22%]'
     : featuredPhoto?.id === 'curada-rn-primeiro-dia-capa'
